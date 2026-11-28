@@ -63,7 +63,7 @@ def _whatsapp(dados: dict, sub: dict) -> None:
     for quem, txt in sub["conversa"]:
         corpo = escape(txt).replace("_Fonte:", "<em>Fonte:").replace("._", ".</em>")
         msgs.append(f'<div class="qa-bal {quem}">{corpo}</div>')
-    st.html(f'<div class="qa-cel"><div class="qa-cel-top">Quem Assume? · Guia da Marina'
+    st.html(f'<div class="qa-cel"><div class="qa-cel-top">cuidAI · Guia da Marina'
             f'<small>conversa com {escape(primeiro)}</small></div><div class="qa-cel-msgs">{"".join(msgs)}</div></div>')
     pergunta = st.pills("Perguntas rápidas", SUGESTOES, key=f"pills_{sub['id']}_{len(sub['conversa'])}",
                         label_visibility="collapsed")

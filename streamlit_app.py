@@ -5,14 +5,14 @@ import streamlit as st
 from app import auth, ui
 from app.estado import db, resetar
 from app.guia import formatar_tel
-from app.paginas import boas_vindas, integracoes, perfil, pessoas, remedios, rotina, substituicao
+from app.paginas import integracoes, perfil, pessoas, publico, remedios, rotina, substituicao
 
-st.set_page_config(page_title="Quem Assume?", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="cuidAI", page_icon="🌿", layout="wide")
 ui.aplicar_estilo()
 
 usuario = st.session_state.get("usuario")
 if not usuario:
-    st.navigation([st.Page(boas_vindas.pagina, title="Quem Assume?", icon=":material/home:", default=True)],
+    st.navigation([st.Page(publico.pagina, title="cuidAI", icon=":material/home:", default=True)],
                   position="hidden").run()
     st.stop()
 
@@ -23,8 +23,7 @@ def sair() -> None:
 
 dados = db()
 with st.sidebar:
-    st.html('<div style="font-family:Cormorant Garamond,serif;font-size:1.9rem;font-weight:600;color:#0F5132">'
-            'Quem Assume?</div><div class="qa-rotulo" style="margin-top:-2px">um lugar só para o cuidado</div>')
+    st.html(ui.marca() + '<div class="qa-rotulo" style="margin-top:-2px">um lugar só para o cuidado</div>')
     st.markdown(f"**{dados['cuidadora']['nome']}**  \n{formatar_tel(dados['cuidadora']['telefone'])}")
     st.caption(usuario["email"] or "Modo demonstração (nada é salvo)")
     if os.getenv("IA_FAKE") == "1":

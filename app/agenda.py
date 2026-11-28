@@ -119,8 +119,8 @@ def exportar_ics(dados: dict, avisar_remedio_min: int = 10, avisar_compromisso_m
     hoje = date.today()
     segunda = hoje - timedelta(days=hoje.weekday())
     agora = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
-    linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Quem Assume//PT-BR", "CALSCALE:GREGORIAN",
-              "X-WR-CALNAME:Rotina de cuidado (Quem Assume?)", "X-WR-TIMEZONE:America/Sao_Paulo"]
+    linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//cuidAI//PT-BR", "CALSCALE:GREGORIAN",
+              "X-WR-CALNAME:Rotina de cuidado (cuidAI)", "X-WR-TIMEZONE:America/Sao_Paulo"]
     vistos = set()
     for i, e in enumerate(eventos(dados)):
         chave = (e["titulo"], e["pessoa"], e["inicio"])

@@ -1,11 +1,18 @@
 """Estilo Calm System (verde floresta, menta, marfim) e pequenos componentes HTML."""
 
+import base64
 from html import escape
 from pathlib import Path
 
 import streamlit as st
 
 CSS = (Path(__file__).parent / "estilo.css").read_text(encoding="utf-8")
+ILUSTRACAO = "data:image/png;base64," + base64.b64encode(
+    (Path(__file__).parent / "assets" / "cuidado.png").read_bytes()).decode()
+
+
+def marca(tamanho: str = "1.9rem") -> str:
+    return f'<span class="qa-logo" style="font-size:{tamanho}">cuid<b>AI</b></span>'
 
 
 def aplicar_estilo() -> None:
