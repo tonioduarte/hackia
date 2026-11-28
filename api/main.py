@@ -97,7 +97,11 @@ def _contexto(dados: dict) -> str:
 async def transcrever(audio: UploadFile = File(...)) -> dict:
     """Áudio gravado no app (webm/ogg/m4a/wav) -> texto em português."""
     try:
-        return {"texto": transcricao.transcrever(await audio.read())}
+        tipo = audio.content_type or ""
+        if not tipo.startswith("audio/"):
+            ext = (audio.filename or "").rsplit(".", 1)[-1].lower()
+            tipo = {"wav": "audio/wav", "m4a": "audio/mp4", "ogg": "audio/ogg", "mp3": "audio/mpeg"}.get(ext, "audio/webm")
+        return {"texto": transcricao.transcrever(await audio.read(), tipo)}
     except transcricao.Indisponivel as e:
         raise HTTPException(503, str(e)) from e
 

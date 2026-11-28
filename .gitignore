@@ -10,3 +10,6 @@ __pycache__/
 # Contas locais da demo (login)
 .usuarios.json
 .usuarios.tmp
+
+# Vercel (vercel build local)
+.vercel/

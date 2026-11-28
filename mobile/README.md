@@ -34,3 +34,14 @@ ollama pull qwen2.5:3b
 ```
 
 Sem o Ollama, os itens saem só do leitor (títulos mais crus).
+
+## Deploy na Vercel
+
+A Vercel roda a API (`api/main.py`, configurada no `pyproject.toml`) e serve o app web da pasta `public/`.
+O site Streamlit não roda na Vercel.
+
+1. Na Vercel, em Settings → Environment Variables, crie `GEMINI_API_KEY`.
+2. Depois de mudar o app, atualize o `public/` e faça o commit:
+   `cd mobile && flutter build web --release && rm -rf ../public && cp -r build/web ../public`
+
+Na Vercel, a transcrição usa o Gemini, porque o Whisper e o Ollama não rodam lá.

@@ -1,0 +1,15 @@
+# Deploy da API + app web (Flutter) na Vercel. Dependências só do que a API usa em produção;
+# para rodar tudo localmente (site Streamlit, testes, Whisper) use requirements.txt.
+[project]
+name = "cuidai"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "google-genai>=3.6,<4",
+    "python-docx>=1.1,<2",
+    "python-multipart>=0.0.9",
+]
+
+[tool.vercel]
+entrypoint = "api.main:app"

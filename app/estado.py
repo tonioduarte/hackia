@@ -7,7 +7,6 @@ dicionário; os eventos da agenda são derivados dele (app/agenda.py).
 
 import copy
 
-import streamlit as st
 
 from app.fichas_demo import CONTATOS_EXTRA, FICHAS
 
@@ -160,6 +159,8 @@ for _p in DEMO["pessoas"]:
 
 
 def db() -> dict:
+    import streamlit as st  # só o site usa; a API (api/main.py) roda sem streamlit
+
     if "db" not in st.session_state:
         st.session_state.db = copy.deepcopy(DEMO)
     return st.session_state.db
@@ -167,6 +168,8 @@ def db() -> dict:
 
 def resetar() -> None:
     """Volta aos dados de exemplo, mantendo a pessoa logada."""
+    import streamlit as st
+
     usuario = st.session_state.get("usuario")
     st.session_state.clear()
     st.session_state.db = copy.deepcopy(DEMO)

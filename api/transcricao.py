@@ -1,6 +1,7 @@
 """Transcrição de áudio no servidor (Whisper local, português, sem chave de API).
 
-O modelo é baixado na primeira chamada. Troque o tamanho com WHISPER_MODELO (tiny, base, small, medium).
+Sem faster-whisper instalado (ex.: na Vercel), usa o Gemini (ia.funcoes.transcrever).
+O modelo do Whisper é baixado na primeira chamada. Troque o tamanho com WHISPER_MODELO (tiny, base, small, medium).
 """
 
 import io
@@ -21,10 +22,24 @@ def _modelo():
     return WhisperModel(os.environ.get("WHISPER_MODELO", "small"), device="cpu", compute_type="int8")
 
 
-def transcrever(audio: bytes) -> str:
+def _gemini(audio: bytes, mime: str) -> str:
+    from ia import avisos, funcoes
+
+    avisos.clear()
+    texto = funcoes.transcrever(audio, mime.split(";")[0].strip() or "audio/webm")
+    if not texto and avisos:
+        raise Indisponivel(avisos[-1])
+    return texto
+
+
+def transcrever(audio: bytes, mime: str = "audio/webm") -> str:
     if not audio:
         return ""
-    segmentos, _ = _modelo().transcribe(
+    try:
+        modelo = _modelo()
+    except Indisponivel:
+        return _gemini(audio, mime)
+    segmentos, _ = modelo.transcribe(
         io.BytesIO(audio),
         language="pt",
         vad_filter=True,
