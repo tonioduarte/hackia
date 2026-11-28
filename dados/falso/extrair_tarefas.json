@@ -17,5 +17,8 @@
      "confirmada": false, "adiada": false, "status": "so_dela", "responsavel": null}
   ],
   "pessoas": [],
-  "perguntas": ["O João pode ajudar com o seu pai na quinta de manhã?"]
+  "perguntas": [
+    "O João pode ajudar com o seu pai na quinta de manhã?",
+    "A Ana tem autorização para buscar o Léo na escola?"
+  ]
 }

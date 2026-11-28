@@ -1,14 +1,21 @@
 {
-  "_nota": "Esqueleto. A pessoa 4 completa com as 12 tarefas da semana da Marina.",
+  "_nota": "Semana fictícia da Marina. Junto com dados/falso/extrair_tarefas.json dá 12 tarefas de cuidado. Convenções e números esperados em dados/LEIAME.md.",
   "pessoas": [
     {"id": "marina", "nome": "Marina", "papel": "cuidadora",
      "disponibilidade": [], "autorizacoes": []},
     {"id": "joao", "nome": "João", "papel": "apoio",
-     "disponibilidade": [{"dia": "qui", "inicio": "07:00", "fim": "12:00"}],
+     "disponibilidade": [
+       {"dia": "qui", "inicio": "07:00", "fim": "12:00"},
+       {"dia": "sab", "inicio": "08:00", "fim": "12:00"}
+     ],
      "autorizacoes": []},
     {"id": "ana", "nome": "Ana", "papel": "apoio",
-     "disponibilidade": [{"dia": "qui", "inicio": "11:00", "fim": "18:00"}],
-     "autorizacoes": ["buscar_leo_qui"]},
+     "disponibilidade": [
+       {"dia": "seg", "inicio": "18:30", "fim": "21:00"},
+       {"dia": "qua", "inicio": "14:00", "fim": "17:00"},
+       {"dia": "qui", "inicio": "11:00", "fim": "18:00"}
+     ],
+     "autorizacoes": ["buscar_leo_qui", "futebol_leo_qua"]},
     {"id": "carlos", "nome": "Carlos (vizinho)", "papel": "apoio",
      "disponibilidade": [{"dia": "qui", "inicio": "08:00", "fim": "18:00"}],
      "autorizacoes": []}
@@ -17,6 +24,66 @@
     {"id": "trabalho_qui", "titulo": "Trabalho da Marina", "pessoa_cuidada": "Marina",
      "de_quem": "cuidadora", "dia": "qui", "inicio": "07:00", "duracao_min": 420,
      "informacoes": [], "quem_pode": [], "origem": "Quinta eu trabalho das sete às duas.",
-     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": "marina"}
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": "marina"},
+
+    {"id": "consulta_marina_qua", "titulo": "Consulta da Marina com a clínica geral", "pessoa_cuidada": "Marina",
+     "de_quem": "cuidadora", "dia": "qua", "inicio": "10:00", "duracao_min": 60,
+     "informacoes": ["Remarcada duas vezes"], "quem_pode": [],
+     "origem": "Minha consulta eu já remarquei duas vezes.",
+     "confirmada": true, "adiada": true, "status": "so_dela", "responsavel": "marina"},
+
+    {"id": "marmitas_jose_dom", "titulo": "Preparar as marmitas da semana do José", "pessoa_cuidada": "José",
+     "de_quem": "cuidadora", "dia": "dom", "inicio": "10:00", "duracao_min": 180,
+     "informacoes": [], "quem_pode": [],
+     "origem": "Domingo eu faço as marmitas do meu pai pra semana toda.",
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": null},
+
+    {"id": "fisioterapia_jose_seg", "titulo": "Levar José à fisioterapia", "pessoa_cuidada": "José",
+     "de_quem": "cuidadora", "dia": "seg", "inicio": "15:00", "duracao_min": 120,
+     "informacoes": [], "quem_pode": [],
+     "origem": "Segunda à tarde eu levo meu pai na fisioterapia.",
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": null},
+
+    {"id": "banho_jose_seg", "titulo": "Ajudar José no banho e na rotina da noite", "pessoa_cuidada": "José",
+     "de_quem": "familiar", "dia": "seg", "inicio": "19:00", "duracao_min": 90,
+     "informacoes": [], "quem_pode": ["ana"],
+     "origem": "Segunda à noite a Ana ajuda meu pai no banho.",
+     "confirmada": true, "adiada": false, "status": "coberta", "responsavel": "ana"},
+
+    {"id": "cardiologista_jose_ter", "titulo": "Acompanhar José na consulta com o cardiologista", "pessoa_cuidada": "José",
+     "de_quem": "cuidadora", "dia": "ter", "inicio": "15:00", "duracao_min": 180,
+     "informacoes": [], "quem_pode": [],
+     "origem": "Terça tem a consulta do meu pai no cardiologista, demora a tarde toda.",
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": null},
+
+    {"id": "futebol_leo_qua", "titulo": "Levar Léo ao futebol", "pessoa_cuidada": "Léo",
+     "de_quem": "familiar", "dia": "qua", "inicio": "14:30", "duracao_min": 120,
+     "informacoes": [], "quem_pode": ["ana"],
+     "origem": "Quarta a Ana leva o Léo no futebol.",
+     "confirmada": true, "adiada": false, "status": "coberta", "responsavel": "ana"},
+
+    {"id": "mercado_jose_qua", "titulo": "Fazer as compras do mercado do José", "pessoa_cuidada": "José",
+     "de_quem": "cuidadora", "dia": "qua", "inicio": "19:00", "duracao_min": 120,
+     "informacoes": [], "quem_pode": [],
+     "origem": "Quarta à noite eu faço o mercado do meu pai.",
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": null},
+
+    {"id": "reuniao_escola_sex", "titulo": "Reunião na escola do Léo", "pessoa_cuidada": "Léo",
+     "de_quem": "cuidadora", "dia": "sex", "inicio": "15:00", "duracao_min": 90,
+     "informacoes": [], "quem_pode": [],
+     "origem": "Sexta tem reunião na escola do Léo.",
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": null},
+
+    {"id": "passeio_jose_sab", "titulo": "Levar José para cortar o cabelo e passear", "pessoa_cuidada": "José",
+     "de_quem": "familiar", "dia": "sab", "inicio": "09:00", "duracao_min": 120,
+     "informacoes": [], "quem_pode": ["joao"],
+     "origem": "Sábado de manhã o João leva meu pai pra cortar o cabelo.",
+     "confirmada": true, "adiada": false, "status": "coberta", "responsavel": "joao"},
+
+    {"id": "faxina_jose_sab", "titulo": "Faxina na casa do José", "pessoa_cuidada": "José",
+     "de_quem": "cuidadora", "dia": "sab", "inicio": "14:00", "duracao_min": 230,
+     "informacoes": [], "quem_pode": [],
+     "origem": "Sábado à tarde eu faço a faxina na casa do meu pai.",
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": null}
   ]
 }
