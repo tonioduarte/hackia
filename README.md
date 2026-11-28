@@ -16,7 +16,14 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Mac ou Linux:
+Linux:
+
+```bash
+bash scripts/setup_linux.sh
+source .venv/bin/activate
+```
+
+Mac:
 
 ```bash
 python3 -m venv .venv
