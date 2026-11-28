@@ -5,7 +5,7 @@ import streamlit as st
 from app import auth, ui
 from app.estado import db, resetar
 from app.guia import formatar_tel
-from app.paginas import boas_vindas, integracoes, perfil, pessoas, remedios, rotina, substituicao
+from app.paginas import boas_vindas, integracoes, pedir, perfil, pessoas, remedios, rotina, substituicao
 
 st.set_page_config(page_title="Quem Assume?", page_icon="🌿", layout="wide")
 ui.aplicar_estilo()
@@ -29,7 +29,7 @@ with st.sidebar:
     st.caption(usuario["email"] or "Modo demonstração (nada é salvo)")
     if os.getenv("IA_FAKE") == "1":
         st.caption("IA em modo falso (respostas fixas).")
-    elif os.getenv("ANTHROPIC_API_KEY"):
+    elif os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or os.getenv("ANTHROPIC_API_KEY"):
         st.caption("IA real ligada.")
     else:
         st.caption("Sem chave da API: a IA usa respostas fixas.")
@@ -45,6 +45,7 @@ pg = st.navigation([
     st.Page(pessoas.pagina, title="Pessoas cuidadas", icon=":material/favorite:", url_path="pessoas"),
     st.Page(rotina.pagina, title="Rotina", icon=":material/calendar_month:", url_path="rotina"),
     st.Page(remedios.pagina, title="Remédios", icon=":material/medication:", url_path="remedios"),
+    st.Page(pedir.pagina, title="Pedir ajuda", icon=":material/volunteer_activism:", url_path="pedir"),
     st.Page(substituicao.pagina, title="Substituição", icon=":material/handshake:", url_path="substituicao"),
     st.Page(integracoes.pagina, title="Integrações", icon=":material/link:", url_path="integracoes"),
 ], position="top")

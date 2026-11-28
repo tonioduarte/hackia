@@ -3,8 +3,7 @@ from html import escape
 
 import streamlit as st
 
-from app import ui
-from app import ficha
+from app import ficha, ponte, ui
 from app.agenda import eventos
 from app.estado import DIAS, DIAS_NOME, db, pessoa
 
@@ -33,6 +32,24 @@ def _ficha_completa(pid: str) -> None:
     st.caption(ficha.AVISO)
 
 
+def _termometro(dados: dict) -> None:
+    """Termômetro da semana: números calculados pelas regras (logica/), sem IA."""
+    carga, choques = ponte.carga(dados)
+    ui.rotulo("", "O peso da sua semana · fatos que você contou, não é diagnóstico")
+    cols = st.columns(3)
+    horas = f"{carga.horas_semana:.0f} h".replace(".", ",")
+    for col, (v, leg) in zip(cols, [(horas, "de cuidado na semana"),
+                                    (f"{carga.tarefas_so_dela} de {carga.total_tarefas}", "tarefas só suas"),
+                                    (str(carga.choques), "choques de horário")]):
+        with col, st.container(border=True, key=f"card_peso_{leg[:6]}"):
+            st.html(ui.numero(v, leg))
+    if choques:
+        nomes = {t.id: f"{DIAS_NOME[t.dia]} {t.inicio} {t.titulo}" for t in ponte.tarefas(dados)}
+        with st.expander(f"Ver os {len(choques)} choques"):
+            st.markdown("\n".join(f"- {nomes[a]} × {nomes[b]}" for a, b in choques))
+    st.caption("Para dividir o peso, use a aba **Pedir ajuda**.")
+
+
 def pagina() -> None:
     dados = db()
     c = dados["cuidadora"]
@@ -50,6 +67,8 @@ def pagina() -> None:
                                     (str(len(dados["substituicoes"])), "substituições combinadas")]):
         with col, st.container(border=True, key=f"card_num_{leg[:6]}"):
             st.html(ui.numero(v, leg))
+
+    _termometro(dados)
 
     esq, dir_ = st.columns([1.35, 1], gap="large")
     with esq:
