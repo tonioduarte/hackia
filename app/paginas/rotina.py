@@ -62,8 +62,12 @@ def _entrada() -> None:
         st.caption("Fale do seu jeito, como mandaria no WhatsApp, em até uns 2 minutos. A IA transcreve, "
                    "você confere o texto e só então ela transforma em horários.")
         audio = st.audio_input("Gravar áudio", key="gravacao", label_visibility="collapsed")
-        st.button("Transcrever o áudio", on_click=_transcrever, disabled=audio is None, width="stretch",
-                  icon=":material/mic:")
+        # Sem on_click de propósito: dentro de um callback o spinner não aparece, e a
+        # tela parecia travada enquanto o Gemini transcrevia. Aqui a transcrição roda
+        # antes da caixa de texto ser desenhada, então ainda dá para preencher `relato`.
+        if st.button("Transcrever o áudio", disabled=audio is None, width="stretch", icon=":material/mic:"):
+            with st.spinner("Transcrevendo o áudio…"):
+                _transcrever()
         st.caption("O áudio é enviado ao Gemini (Google) só para transcrever e não é guardado.")
         if st.session_state.get("transcricao_erro"):
             st.warning(st.session_state.transcricao_erro, icon=":material/mic_off:")
