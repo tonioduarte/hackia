@@ -306,9 +306,12 @@ def _estado_do_guia(dados: dict, sub: dict) -> dict:
     texto = guia.texto_guia(dados, sub)
     g = ponte.guia_da_substituicao(sub, texto)
     testado = sub.get("lacunas") is not None
-    pronto = testado and guia_pronto(g)  # regra: só libera testado e sem lacuna aberta
+    impedimentos, sem_autorizacao = ponte.impedimentos(dados, sub)
+    # regra: só libera testado, sem lacuna aberta e sem tarefa com criança não autorizada
+    pronto = testado and guia_pronto(g) and not sem_autorizacao
     return {"sub": sub, "lacunas": sub.get("lacunas") or [], "testado": testado,
             "abertas": sum(lac.aberta for lac in g.lacunas), "pronto": pronto,
+            "impedimentos": impedimentos, "sem_autorizacao": sem_autorizacao,
             "texto": texto if pronto else None,
             "whatsapp": guia.link_whatsapp(sub.get("telefone", ""), guia.mensagem_convite(dados, sub)) if pronto else None}
 

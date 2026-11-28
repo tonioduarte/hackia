@@ -6,7 +6,7 @@ o termômetro, os choques e quem pode assumir. Nada de conta é feito nas telas.
 """
 
 from contratos import Carga, Guia, Janela, Lacuna, Pedido, Pessoa, Tarefa
-from logica import calcular_carga, detectar_choques, pessoas_aptas, registrar_resposta
+from logica import calcular_carga, detectar_choques, pessoas_aptas, registrar_resposta, tarefa_com_crianca
 
 from app.agenda import minutos
 from app.estado import DIAS, pessoa
@@ -109,6 +109,32 @@ def responder_pedido(dados: dict, tarefa: Tarefa, pessoa_id: str, resposta: str)
                     mensagem="", aprovado=True)
     nova = next(t for t in registrar_resposta(pedido, resposta, [tarefa]) if t.id == tarefa.id)
     _coberturas(dados)[tarefa.id] = {"status": nova.status, "responsavel": nova.responsavel}
+
+
+def impedimentos(dados: dict, sub: dict) -> tuple[list[str], bool]:
+    """Tarefas do período que o contato não pode assumir, pelas regras.
+
+    Devolve (avisos, sem_autorizacao). Só a falta de autorização para tarefa com criança
+    trava o envio; falta de horário só avisa (contato novo não tem janelas cadastradas).
+    """
+    nomes = {p["nome"] for p in dados["pessoas"] if p["id"] in sub["pessoas"]}
+    contato = next((p for p in rede(dados) if p.id == sub["contato_id"]), None)
+    a, b = minutos(sub["inicio"]), minutos(sub["fim"])
+    avisos, sem_autorizacao = [], False
+    for t in tarefas(dados):
+        if t.dia != sub["dia"] or t.pessoa_cuidada not in nomes or not t.inicio:
+            continue
+        if not (minutos(t.inicio) < b and minutos(t.inicio) + t.duracao_min > a):
+            continue
+        if sub["contato_id"] in [p.id for p in aptas(dados, t)]:
+            continue
+        if tarefa_com_crianca(t) and (contato is None or t.id not in contato.autorizacoes):
+            sem_autorizacao = True
+            motivo = "não tem autorização (criança)"
+        else:
+            motivo = "não está livre nesse horário"
+        avisos.append(f"{t.inicio} {t.titulo} ({t.pessoa_cuidada}): {motivo}")
+    return avisos, sem_autorizacao
 
 
 def guia_da_substituicao(sub: dict, texto: str) -> Guia:

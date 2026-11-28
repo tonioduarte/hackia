@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 
 import ia
-from logica import guia_pronto, tarefa_com_crianca
+from logica import guia_pronto
 
 from app import ponte, ui
 from app.agenda import minutos
@@ -64,26 +64,9 @@ def _nova(dados: dict) -> None:
 def _quem_pode(dados: dict, sub: dict) -> bool:
     """Avisa, pelas regras, as tarefas do período que essa pessoa não pode assumir.
 
-    Devolve True quando falta autorização para alguma tarefa com criança: aí o envio
-    fica travado. Falta de horário só avisa (contato novo não tem janelas cadastradas).
+    Devolve True quando falta autorização para alguma tarefa com criança: aí o envio fica travado.
     """
-    pids = {p["nome"] for p in dados["pessoas"] if p["id"] in sub["pessoas"]}
-    contato = next((p for p in ponte.rede(dados) if p.id == sub["contato_id"]), None)
-    a, b = minutos(sub["inicio"]), minutos(sub["fim"])
-    avisos, sem_autorizacao = [], False
-    for t in ponte.tarefas(dados):
-        if t.dia != sub["dia"] or t.pessoa_cuidada not in pids or not t.inicio:
-            continue
-        if not (minutos(t.inicio) < b and minutos(t.inicio) + t.duracao_min > a):
-            continue
-        if sub["contato_id"] in [p.id for p in ponte.aptas(dados, t)]:
-            continue
-        if tarefa_com_crianca(t) and (contato is None or t.id not in contato.autorizacoes):
-            sem_autorizacao = True
-            motivo = "não tem autorização (criança)"
-        else:
-            motivo = "não está livre nesse horário"
-        avisos.append(f"{t.inicio} {t.titulo} ({t.pessoa_cuidada}): {motivo}")
+    avisos, sem_autorizacao = ponte.impedimentos(dados, sub)
     if avisos:
         st.warning(f"Pelas regras, {sub['contato_nome'].split()[0]} não pode assumir:\n\n"
                    + "\n".join(f"- {x}" for x in avisos), icon=":material/block:")
