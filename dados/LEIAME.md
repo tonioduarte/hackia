@@ -11,7 +11,7 @@ Tudo aqui é fictício. Dona da pasta: pessoa 4.
 | `falso/conduzir_checkin.json` | Tarefa escolhida no check-in: o exame |
 | `falso/escrever_pedido.json` | O pedido para o João, em nome do plano da família |
 | `falso/montar_guia.json` | O guia do exame, com as informações que faltam de propósito |
-| `falso/substituto_simulado.json` | As 3 lacunas: jejum, laboratório e pedido médico |
+| `falso/substituto_simulado.json` | As 3 lacunas do exame (jejum, laboratório e pedido médico) e as da escola e do futebol; cada uma só aparece se o guia falar do assunto (`se_tiver`) |
 | `falso/ler_foto.json` | O que sai da foto do pedido impresso |
 
 ## Convenções que o cálculo precisa seguir

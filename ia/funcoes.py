@@ -306,7 +306,22 @@ def substituto_simulado(guia: Guia) -> list[Lacuna]:
             r = _chamar(prompts.SUBSTITUTO, _json(visivel), schemas.DuvidasIA)
         return {"lacunas": [{"pergunta": p, "resposta": "", "fonte": "cuidadora"} for p in r.perguntas]}
 
-    return [Lacuna(**lac) for lac in _responder("substituto_simulado", real)["lacunas"]]
+    lacunas = _responder("substituto_simulado", real)["lacunas"]
+    return [Lacuna(**{k: v for k, v in lac.items() if k != "se_tiver"})
+            for lac in lacunas if _cabe_no_guia(lac, guia)]
+
+
+def _cabe_no_guia(lacuna: dict, guia: Guia) -> bool:
+    """Modo falso: uma pergunta com `se_tiver` só vale se o guia falar de uma dessas palavras."""
+    palavras = lacuna.get("se_tiver")
+    if not palavras:
+        return True
+    texto = _sem_acento(" ".join(guia.passos + guia.checklist + [c.texto for c in guia.cuidados]))
+    return any(_sem_acento(p) in texto for p in palavras)
+
+
+def _sem_acento(texto: str) -> str:
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
 
 
 def ler_foto(imagem: bytes) -> list[str]:
