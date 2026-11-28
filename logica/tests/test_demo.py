@@ -75,7 +75,7 @@ def test_registrar_resposta_nao_altera_a_lista_recebida():
 
 
 def test_frase_de_crise_com_acento_e_maiuscula():
-    assert sinal_de_crise("Sinceramente, NÃO AGUENTO MAIS essa semana.")
+    assert sinal_de_crise("Às vezes tenho VONTADE DE MORRER.")
 
 
 def test_frase_parecida_nao_e_crise():
