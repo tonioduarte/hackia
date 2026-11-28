@@ -53,12 +53,12 @@ IA_FAKE=1 streamlit run streamlit_app.py
 
 Se a API falhar durante o uso, as funções da IA voltam sozinhas para o modo falso e registram um aviso em `ia.avisos`.
 
-### Com a IA de verdade
+### Com a IA de verdade (padrão: Gemini)
 
-Crie uma chave no Console da Anthropic e salve no Windows (nunca no código):
+A IA padrão é o Gemini, do Google AI Studio, porque a chave é gratuita. Crie a chave em [aistudio.google.com/apikey](https://aistudio.google.com/apikey) e salve no Windows (nunca no código nem no grupo):
 
 ```powershell
-setx ANTHROPIC_API_KEY "sua-chave"
+setx GEMINI_API_KEY "sua-chave"
 ```
 
 Abra um terminal novo, ative o ambiente e rode:
@@ -67,9 +67,32 @@ Abra um terminal novo, ative o ambiente e rode:
 streamlit run streamlit_app.py
 ```
 
-No Mac ou Linux: `export ANTHROPIC_API_KEY="sua-chave"` e depois `streamlit run streamlit_app.py`.
+No Mac ou Linux: `export GEMINI_API_KEY="sua-chave"` e depois `streamlit run streamlit_app.py`.
 
-Para trocar o modelo sem mexer no código, defina `IA_MODELO` (padrão: `claude-opus-5-5`).
+O plano gratuito tem limite de pedidos por minuto: se aparecer o erro 429, espere um minuto. Para trocar o modelo do Gemini sem mexer no código, defina `IA_MODELO_GEMINI` (padrão: `gemini-3.5-flash-lite`).
+
+Para testar só a parte de IA com o relato da Marina, mostrando o tempo de cada etapa:
+
+```bash
+python -m ia.teste_rapido
+```
+
+### Com o Claude
+
+O Claude continua disponível. Crie uma chave no Console da Anthropic e salve no Windows:
+
+```powershell
+setx ANTHROPIC_API_KEY "sua-chave"
+```
+
+Abra um terminal novo, ative o ambiente, escolha o provedor e rode:
+
+```powershell
+$env:IA_PROVEDOR = "claude"
+streamlit run streamlit_app.py
+```
+
+No Mac ou Linux: `export ANTHROPIC_API_KEY="sua-chave"` e depois `IA_PROVEDOR=claude streamlit run streamlit_app.py`. Para trocar o modelo, defina `IA_MODELO` (padrão: `claude-opus-5-5`).
 
 ### Testes
 
@@ -81,7 +104,7 @@ pytest
 
 | Pasta | O que tem | Responsável |
 | --- | --- | --- |
-| `ia/` | Chamadas ao Claude, instruções e schemas | Pessoa 1 |
+| `ia/` | Chamadas ao Gemini e ao Claude, instruções e schemas | Pessoa 1 |
 | `app/` | Telas do Streamlit | Pessoa 2 |
 | `logica/` | Regras: carga da semana, choques, pessoas aptas, guia pronto | Pessoa 3 |
 | `dados/` | Semana fictícia da Marina, respostas do modo falso, relatos de teste | Pessoa 4 |
@@ -91,7 +114,10 @@ Regras para agentes de código: `AGENTS.md`.
 
 ## Ferramentas e modelos
 
-- Claude Opus 5.5 (`claude-opus-5-5`), via API da Anthropic, SDK oficial em Python
+- Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`), via Google AI Studio, SDK `google-genai`: IA padrão
+- Claude Opus 5.5 (`claude-opus-5-5`), via API da Anthropic, SDK oficial em Python: alternativa com `IA_PROVEDOR=claude`
 - Streamlit para a interface
+
+Na submissão, declarar o modelo que for usado de fato na demo.
 
 Todos os dados da demo são fictícios.
