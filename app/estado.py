@@ -120,8 +120,10 @@ DEMO = {
          "inicio": "20:00", "fim": "20:10", "detalhes": "Prazo: até sexta."},
         {"id": "r11", "pessoa": "jose", "titulo": "Cortar o cabelo e passear", "dias": ["sab"],
          "inicio": "09:00", "fim": "11:00", "detalhes": ""},
-        {"id": "r12", "pessoa": "jose", "titulo": "Faxina na casa", "dias": ["sab"],
-         "inicio": "14:00", "fim": "17:50", "detalhes": ""},
+        {"id": "r12", "pessoa": "jose", "titulo": "Tarde com o José: glicemia, lanche e caminhada", "dias": ["sab"],
+         "inicio": "14:00", "fim": "17:50",
+         "detalhes": "Medir a glicemia às 16h e anotar no caderno azul; lanche sem açúcar; "
+                     "caminhada curta com o andador no quarteirão."},
     ],
     # Tarefas que já têm alguém cobrindo (formato de app/ponte.py: "<id>_<dia>").
     "coberturas": {
