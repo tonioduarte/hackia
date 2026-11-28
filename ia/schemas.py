@@ -14,6 +14,9 @@ from pydantic import BaseModel
 
 
 class TarefaIA(BaseModel):
+    # id curto no padrão do cenário (ex.: "exame_jose_qui"), para bater com
+    # as autorizações de dados/cenario_marina.json (ex.: "buscar_leo_qui")
+    id: str
     titulo: str
     pessoa_cuidada: str
     de_quem: Literal["cuidadora", "familiar"]

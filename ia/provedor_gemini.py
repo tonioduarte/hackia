@@ -1,20 +1,19 @@
-"""Provedor alternativo: Google AI Studio (Gemini). TEMPORÁRIO, só para testes.
+"""Provedor padrão da IA: Google AI Studio (Gemini).
 
-Por que existe: enquanto a equipe não tem a chave da Anthropic, dá para testar
-os prompts com a chave gratuita do Google AI Studio (aistudio.google.com).
-O padrão do projeto continua sendo o Claude; este arquivo só é usado com
-IA_PROVEDOR=gemini.
+Por que: a equipe decidiu em 28/11 usar o Gemini porque a chave do Google AI
+Studio (aistudio.google.com/apikey) é gratuita. O Claude continua disponível
+com IA_PROVEDOR=claude e ANTHROPIC_API_KEY (ver ia/funcoes.py, _chamar).
 
 Como usar (na raiz do repo, com o .venv ativo):
-    export GEMINI_API_KEY="sua-chave"      # nunca no código
-    IA_PROVEDOR=gemini python -m ia.teste_rapido
-Precisa do pacote google-genai:  uv pip install --python .venv/bin/python google-genai
+    export GEMINI_API_KEY="sua-chave"      # nunca no código nem no grupo
+    python -m ia.teste_rapido
 
-Os prompts (ia/prompts.py) e os formatos de resposta (ia/schemas.py) são os
-mesmos do Claude, então o resultado do teste vale para os dois.
+Modelo: gemini-3.5-flash-lite (o mais rápido e estável nos testes de 28/11;
+os 3.7/3.8 davam 503/504 por excesso de demanda). Trocar com IA_MODELO_GEMINI.
+O plano gratuito tem limite de pedidos por minuto: erro 429 = esperar 1 minuto.
 
-ATENÇÃO para a submissão: se a demo usar o Gemini, ele precisa ser declarado
-no README/documento ("todas as APIs e modelos usados precisam ser declarados").
+Os prompts (ia/prompts.py) e os formatos (ia/schemas.py) são os mesmos para os
+dois provedores. Submissão: declarar o Gemini como modelo usado no README.
 """
 
 import base64

@@ -1,7 +1,7 @@
 """Roda o fluxo da Marina de ponta a ponta, só a parte de IA. Na raiz do repo:
     IA_FAKE=1 python -m ia.teste_rapido     # sem chave (respostas de dados/falso/)
-    python -m ia.teste_rapido               # com ANTHROPIC_API_KEY (IA de verdade)
-    IA_PROVEDOR=gemini python -m ia.teste_rapido   # com GEMINI_API_KEY (teste temporário)
+    python -m ia.teste_rapido               # com GEMINI_API_KEY (padrão: Gemini)
+    IA_PROVEDOR=claude python -m ia.teste_rapido   # com ANTHROPIC_API_KEY
 Mostra o tempo de cada etapa e se ela veio da IA ou do modo falso.
 """
 import time
@@ -28,7 +28,7 @@ def passo(nome, f, *a):
 
 ex = passo("extrair_tarefas", ia.extrair_tarefas, RELATO)
 for t in ex.tarefas:
-    print(f"   {t.dia} {t.inicio} {t.titulo} ({t.de_quem}) quem_pode={t.quem_pode}  <- {t.origem!r}")
+    print(f"   {t.id}: {t.dia} {t.inicio} {t.duracao_min}min {t.titulo} [cuidada={t.pessoa_cuidada}, {t.de_quem}] quem_pode={t.quem_pode}")
 print("   pessoas:", [p.id for p in ex.pessoas], "| perguntas:", ex.perguntas)
 
 checkin = CheckIn(respostas=[RespostaCheckIn("O que mais pesa esta semana?", "o exame do meu pai na quinta")])

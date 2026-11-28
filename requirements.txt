@@ -1,3 +1,4 @@
 anthropic>=2.14,<3
 streamlit>=1.67,<2
 pytest>=9,<10
+google-genai>=3.6,<4  # IA padrão: Gemini (ia/provedor_gemini.py)
