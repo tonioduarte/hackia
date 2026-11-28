@@ -18,3 +18,9 @@ def test_guia_sem_exame_nao_pergunta_do_exame(monkeypatch):
     monkeypatch.setenv("IA_FAKE", "1")
     perguntas = [lac.pergunta for lac in ia.substituto_simulado(_guia("14:30 Levar ao futebol (Léo)."))]
     assert perguntas == ["Onde é o futebol e a que horas termina?"]
+
+
+def test_guia_do_bot_pergunta_do_exame(monkeypatch):
+    monkeypatch.setenv("IA_FAKE", "1")
+    perguntas = [lac.pergunta for lac in ia.substituto_simulado(ia.montar_guia(None, None))]
+    assert "Jejum de quantas horas?" in perguntas
