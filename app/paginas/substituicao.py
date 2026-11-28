@@ -1,0 +1,105 @@
+from datetime import time
+from html import escape
+
+import streamlit as st
+
+from app import ui
+from app.estado import DIAS, DIAS_NOME, db, novo_id
+from app.guia import formatar_tel, link_whatsapp, mensagem_convite, responder, texto_guia
+
+SUGESTOES = ["Quais as alergias?", "Que remédios eles tomam?", "O que tenho que fazer?", "E se ele passar mal?"]
+
+
+def _contatos(dados: dict) -> None:
+    ui.rotulo("01", "Sua rede de substituição")
+    for c in dados["contatos"]:
+        with st.container(border=True, key=f"card_c_{c['id']}"):
+            st.html(f'<div style="display:flex;justify-content:space-between"><div>'
+                    f'<b style="font-family:Cormorant Garamond,serif;font-size:1.3rem">{escape(c["nome"])}</b><br>'
+                    f'<span class="qa-apoio">{escape(c["relacao"])} · {formatar_tel(c["telefone"])}</span></div>'
+                    f'<div>{ui.chips([c["disponibilidade"]], "menta")}</div></div>')
+    with st.expander("Adicionar contato"):
+        with st.form("novo_contato", border=False, clear_on_submit=True):
+            nome = st.text_input("Nome")
+            c1, c2 = st.columns(2)
+            rel = c1.text_input("Relação", placeholder="Vizinha, irmão, diarista...")
+            tel = c2.text_input("WhatsApp (com DDD)")
+            disp = st.text_input("Quando costuma poder", placeholder="Ex.: sábados de manhã")
+            if st.form_submit_button("Salvar", type="primary") and nome and tel:
+                dados["contatos"].append({"id": novo_id("c", dados["contatos"]), "nome": nome, "relacao": rel,
+                                          "telefone": tel, "disponibilidade": disp or "Não informado"})
+                st.rerun()
+
+
+def _nova(dados: dict) -> None:
+    ui.rotulo("02", "Combinar uma substituição")
+    with st.container(border=True, key="card_nova_sub"), st.form("nova_sub", border=False):
+        cid = st.selectbox("Quem vai assumir", [c["id"] for c in dados["contatos"]],
+                           format_func=lambda i: next(c["nome"] for c in dados["contatos"] if c["id"] == i))
+        c1, c2, c3 = st.columns([1.4, 1, 1])
+        dia = c1.selectbox("Dia", DIAS, index=3, format_func=DIAS_NOME.get)
+        ini = c2.time_input("De", value=time(7), step=1800)
+        fim = c3.time_input("Até", value=time(12), step=1800)
+        pessoas = st.multiselect("Cuidar de", [p["id"] for p in dados["pessoas"]], default=["jose", "rafael"],
+                                 format_func=lambda i: next(p["nome"] for p in dados["pessoas"] if p["id"] == i))
+        obs = st.text_input("Recado extra (opcional)", placeholder="Ex.: a chave reserva está com a vizinha")
+        if st.form_submit_button("Gerar guia", type="primary") and pessoas:
+            c = next(x for x in dados["contatos"] if x["id"] == cid)
+            sub = {"id": novo_id("s", dados["substituicoes"]), "contato_id": cid, "contato_nome": c["nome"],
+                   "telefone": c["telefone"], "dia": dia, "inicio": ini.strftime("%H:%M") if ini else "07:00",
+                   "fim": fim.strftime("%H:%M") if fim else "12:00", "pessoas": pessoas, "observacao": obs,
+                   "conversa": []}
+            dados["substituicoes"].append(sub)
+            st.session_state.sub_ativa = sub["id"]
+            st.rerun()
+
+
+def _whatsapp(dados: dict, sub: dict) -> None:
+    primeiro = sub["contato_nome"].split()[0]
+    msgs = [f'<div class="qa-bal bot">{escape(texto_guia(dados, sub))}</div>']
+    for quem, txt in sub["conversa"]:
+        corpo = escape(txt).replace("_Fonte:", "<em>Fonte:").replace("._", ".</em>")
+        msgs.append(f'<div class="qa-bal {quem}">{corpo}</div>')
+    st.html(f'<div class="qa-cel"><div class="qa-cel-top">Quem Assume? · Guia da Marina'
+            f'<small>conversa com {escape(primeiro)}</small></div><div class="qa-cel-msgs">{"".join(msgs)}</div></div>')
+    pergunta = st.pills("Perguntas rápidas", SUGESTOES, key=f"pills_{sub['id']}_{len(sub['conversa'])}",
+                        label_visibility="collapsed")
+    digitada = st.chat_input(f"Pergunte como se fosse {primeiro}…", key=f"chat_{sub['id']}")
+    q = digitada or pergunta
+    if q:
+        sub["conversa"] += [("eu", q), ("bot", responder(dados, sub, q))]
+        st.rerun()
+
+
+def pagina() -> None:
+    dados = db()
+    ui.titulo("Substituição", "Só você tem cadastro. Quem assume recebe tudo no WhatsApp e pode perguntar.")
+    st.write("")
+    esq, meio = st.columns([1, 1.15], gap="large")
+    with esq:
+        _contatos(dados)
+        _nova(dados)
+    with meio:
+        subs = dados["substituicoes"]
+        if not subs:
+            with st.container(border=True, key="card-menta_vazio"):
+                ui.rotulo("03", "Como funciona")
+                st.markdown("1. Escolha quem assume, o dia e de quem vai cuidar.\n"
+                            "2. O app monta o guia com a agenda do período, remédios, alergias e cuidados.\n"
+                            "3. A pessoa recebe no WhatsApp e tira dúvidas com o guia, sem precisar de conta.")
+            return
+        ids = [s["id"] for s in subs]
+        atual = st.session_state.get("sub_ativa", ids[-1])
+        sid = st.selectbox("Substituição", ids, index=ids.index(atual) if atual in ids else len(ids) - 1,
+                           format_func=lambda i: (lambda s: f"{s['contato_nome']} · {DIAS_NOME[s['dia']]} "
+                                                            f"{s['inicio']}–{s['fim']}")(next(x for x in subs if x["id"] == i)))
+        sub = next(s for s in subs if s["id"] == sid)
+        ui.aviso_ok("Guia pronto.", f"{sub['contato_nome']} recebe agenda, remédios, alergias e cuidados.")
+        st.write("")
+        c1, c2 = st.columns(2)
+        c1.link_button("Enviar pelo WhatsApp", link_whatsapp(sub["telefone"], mensagem_convite(dados, sub)),
+                       type="primary", width="stretch", icon=":material/send:")
+        c2.download_button("Baixar guia (.txt)", texto_guia(dados, sub), file_name=f"guia_{sub['id']}.txt",
+                           width="stretch", icon=":material/download:")
+        ui.rotulo("03", "Prévia: o que chega no WhatsApp")
+        _whatsapp(dados, sub)

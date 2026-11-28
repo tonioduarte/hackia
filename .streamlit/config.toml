@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#0F5132"
+backgroundColor = "#FAF9F4"
+secondaryBackgroundColor = "#F1EFE7"
+textColor = "#1F2A24"
+borderColor = "#E4E1D6"
+font = "Inter, 'Helvetica Neue', Arial, sans-serif"
+headingFont = "'Cormorant Garamond', Georgia, serif"
+headingFontWeights = 600
+baseRadius = "16px"
+buttonRadius = "full"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#F3F1EA"
