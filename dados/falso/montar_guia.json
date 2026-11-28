@@ -1,0 +1,6 @@
+{"tarefa_id": "exame_jose_qui", "pessoa_id": "joao",
+ "janela": {"dia": "qui", "inicio": "07:30", "fim": "09:30"},
+ "passos": ["Buscar José em casa às 7h30", "Levar ao laboratório para o exame das 8h", "Deixar José em casa depois do exame"],
+ "cuidados": [{"texto": "O exame é em jejum", "origem": "Meu pai tem exame de sangue às oito, em jejum."}],
+ "checklist": ["Documento do José"],
+ "lacunas": []}

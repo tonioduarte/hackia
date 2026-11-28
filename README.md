@@ -8,9 +8,19 @@ Projeto do Hack IA Brasil, eixo Saúde.
 
 Requer Python 3.11 ou mais novo.
 
+Windows (PowerShell):
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Mac ou Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -30,6 +40,12 @@ $env:IA_FAKE = "1"
 streamlit run streamlit_app.py
 ```
 
+```bash
+IA_FAKE=1 streamlit run streamlit_app.py
+```
+
+Se a API falhar durante o uso, as funções da IA voltam sozinhas para o modo falso e registram um aviso em `ia.avisos`.
+
 ### Com a IA de verdade
 
 Crie uma chave no Console da Anthropic e salve no Windows (nunca no código):
@@ -44,6 +60,16 @@ Abra um terminal novo, ative o ambiente e rode:
 streamlit run streamlit_app.py
 ```
 
+No Mac ou Linux: `export ANTHROPIC_API_KEY="sua-chave"` e depois `streamlit run streamlit_app.py`.
+
+Para trocar o modelo sem mexer no código, defina `IA_MODELO` (padrão: `claude-opus-5-5`).
+
+### Testes
+
+```bash
+pytest
+```
+
 ## Estrutura
 
 | Pasta | O que tem | Responsável |
@@ -52,6 +78,9 @@ streamlit run streamlit_app.py
 | `app/` | Telas do Streamlit | Pessoa 2 |
 | `logica/` | Regras: carga da semana, choques, pessoas aptas, guia pronto | Pessoa 3 |
 | `dados/` | Semana fictícia da Marina, respostas do modo falso, relatos de teste | Pessoa 4 |
+| `contratos.py` | Formatos de Pessoa, Tarefa, CheckIn, Pedido, Guia e Lacuna | Pessoas 1 e 3, mudança só avisando |
+
+Regras para agentes de código: `AGENTS.md`.
 
 ## Ferramentas e modelos
 

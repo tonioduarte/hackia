@@ -1,0 +1,21 @@
+{
+  "tarefas": [
+    {"id": "exame_jose_qui", "titulo": "Levar José ao exame de sangue em jejum", "pessoa_cuidada": "José",
+     "de_quem": "cuidadora", "dia": "qui", "inicio": "08:00", "duracao_min": 90,
+     "informacoes": ["exame em jejum"], "quem_pode": [],
+     "origem": "Meu pai tem exame de sangue às oito, em jejum.",
+     "confirmada": false, "adiada": false, "status": "so_dela", "responsavel": null},
+    {"id": "buscar_leo_qui", "titulo": "Buscar Léo na escola", "pessoa_cuidada": "Léo",
+     "de_quem": "cuidadora", "dia": "qui", "inicio": "12:00", "duracao_min": 30,
+     "informacoes": [], "quem_pode": ["ana"],
+     "origem": "O Léo sai meio-dia, minha irmã Ana às vezes busca.",
+     "confirmada": false, "adiada": false, "status": "so_dela", "responsavel": null},
+    {"id": "passeio_leo_sex", "titulo": "Pagar o passeio da escola (R$ 150)", "pessoa_cuidada": "Léo",
+     "de_quem": "cuidadora", "dia": "sex", "inicio": null, "duracao_min": 10,
+     "informacoes": ["R$ 150"], "quem_pode": [],
+     "origem": "A escola pediu cento e cinquenta reais pro passeio até sexta.",
+     "confirmada": false, "adiada": false, "status": "so_dela", "responsavel": null}
+  ],
+  "pessoas": [],
+  "perguntas": ["O João pode ajudar com o seu pai na quinta de manhã?"]
+}
