@@ -61,11 +61,6 @@ class _InicioState extends State<Inicio> {
                 ordem: i++,
                 child: Titulo('Olá, $nome.', 'Tudo sobre quem você cuida, num lugar só. Só você tem o cadastro.'),
               ),
-              if (estado.demo)
-                const Padding(
-                  padding: EdgeInsets.only(top: 10),
-                  child: Align(alignment: Alignment.centerLeft, child: Etiqueta('Modo demonstração · nada é salvo')),
-                ),
               const SizedBox(height: 18),
               Entrada(ordem: i++, child: _CartaoCarga(_carga)),
               const SizedBox(height: 12),
@@ -244,13 +239,8 @@ class _CartaoCarga extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Expanded(
-                  child: Text(
-                    'Fatos que você contou, não é diagnóstico.',
-                    style: sans(11.5, cor: Cor.menta.withValues(alpha: .8)),
-                  ),
-                ),
                 FilledButton.icon(
                   onPressed: () => abaAtual.value = 4,
                   style: FilledButton.styleFrom(

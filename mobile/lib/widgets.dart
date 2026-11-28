@@ -261,7 +261,7 @@ class Apoio extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Text(
-              'Você não precisa passar por isso sozinha. CVV 188 (24 h) · SAMU 192 · UBS ou CRAS do seu bairro.\nDados fictícios. Não é orientação médica.',
+              'Você não precisa passar por isso sozinha. CVV 188 (24 h) · SAMU 192 · UBS ou CRAS do seu bairro.',
               style: sans(12.5, cor: Cor.floresta, altura: 1.45),
             ),
           ),

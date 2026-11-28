@@ -137,12 +137,6 @@ class _BoasVindasState extends State<BoasVindas> {
                       icon: const Icon(Icons.play_circle_outline),
                       label: const Text('Ver demonstração'),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Hack IA Brasil · dados fictícios · não substitui orientação médica',
-                      textAlign: TextAlign.center,
-                      style: sans(11.5, cor: Cor.suave),
-                    ),
                   ],
                 ),
               ),

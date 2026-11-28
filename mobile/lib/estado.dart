@@ -270,7 +270,7 @@ class Estado extends ChangeNotifier {
     secao('Contatos', [
       for (final c in (p['contatos'] as List).cast<Map<String, dynamic>>()) '${c['nome']}: ${c['telefone']}',
     ]);
-    b.writeln('Gerado pelo cuidAI. Dados fictícios; não substitui orientação médica.');
+    b.writeln('Gerado pelo cuidAI.');
     return b.toString();
   }
 }

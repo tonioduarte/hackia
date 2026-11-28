@@ -167,13 +167,7 @@ class SubstituicaoTela extends StatelessWidget {
                 ),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              'Os números do exemplo são falsos. Toque num contato e coloque um celular da equipe para testar o envio.',
-              style: sans(12.5, cor: Cor.suave, altura: 1.4),
-            ),
-          ),
+          const SizedBox(height: 4),
           OutlinedButton.icon(
             onPressed: () => _contato(context),
             icon: const Icon(Icons.person_add_alt),
