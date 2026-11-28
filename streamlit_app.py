@@ -6,7 +6,7 @@ import streamlit as st
 from app import auth, ui
 from app.estado import db, resetar
 from app.guia import formatar_tel
-from app.paginas import integracoes, pedir, perfil, pessoas, publico, remedios, rotina, substituicao
+from app.paginas import cuidador, integracoes, pedir, perfil, pessoas, publico, remedios, rotina, substituicao
 
 LOGO = str(Path(__file__).parent / "app" / "assets" / "logo.png")
 st.set_page_config(page_title="cuidAI", page_icon=LOGO, layout="wide")
@@ -48,6 +48,7 @@ pg = st.navigation([
     st.Page(remedios.pagina, title="Remédios", icon=":material/medication:", url_path="remedios"),
     st.Page(pedir.pagina, title="Pedir ajuda", icon=":material/volunteer_activism:", url_path="pedir"),
     st.Page(substituicao.pagina, title="Substituição", icon=":material/handshake:", url_path="substituicao"),
+    st.Page(cuidador.pagina, title="Semana do cuidador", icon=":material/chat:", url_path="cuidador"),
     st.Page(integracoes.pagina, title="Integrações", icon=":material/link:", url_path="integracoes"),
 ], position="top")
 try:
