@@ -9,6 +9,7 @@ Rotas em /api; se existir mobile/build/web, o app web abre em /.
 
 import copy
 import re
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, File, HTTPException, UploadFile
@@ -21,11 +22,11 @@ from app import agenda, guia, ponte
 from app.agenda import hhmm, minutos
 from app.estado import DEMO, DIAS
 from app.ficha import markdown as ficha_markdown
-from contratos import para_dict
+from contratos import CheckIn, RespostaCheckIn, para_dict
 from api import leitor, llm_local, transcricao
-from datetime import datetime, timedelta, timezone
-
+import ia
 from ia import funcoes as ia_funcoes, modo_falso, prompts, schemas
+from logica import MENSAGEM_DE_APOIO, MENSAGEM_DE_DESABAFO, guia_pronto, sinal_de_crise, sinal_de_desabafo
 
 app = FastAPI(title="cuidAI API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -179,6 +180,161 @@ def ics(req: ComDados) -> str:
 def ficha(pid: str, req: ComDados) -> str:
     p = next((x for x in req.dados["pessoas"] if x["id"] == pid), None)
     return ficha_markdown(req.dados, p) if p else ""
+
+
+# ---------------------------------------------------------------------------
+# Pedir ajuda e Passar o bastão: as mesmas regras e a mesma IA das telas do
+# Streamlit (app/paginas/pedir.py e substituicao.py), para o app Flutter.
+# Toda resposta traz "avisos": quando a IA caiu no modo falso, o app deve
+# mostrar isso na tela (a banca precisa saber).
+# ---------------------------------------------------------------------------
+
+PERGUNTA_CHECKIN = "O que mais pesa esta semana?"
+SEM_NINGUEM_APTO = (
+    "Ninguém da sua rede está livre e autorizado nesse horário. Você pode mudar o horário, se der, "
+    "ou pedir a alguém de confiança que ainda não está na sua lista. Se a semana estiver pesada "
+    "demais, a UBS e o CRAS do seu bairro podem orientar sobre apoio para quem cuida."
+)
+TODOS_RECUSARAM = (
+    "Quem podia ajudar desta vez não conseguiu. A tarefa continua com você e fica em destaque "
+    "para você decidir com calma: mudar o horário, pedir a outra pessoa ou deixar para outro dia."
+)
+
+
+class Checkin(ComDados):
+    resposta: str
+
+
+class PedidoReq(ComDados):
+    tarefa_id: str
+    pessoa_id: str
+
+
+class RespostaPedidoReq(PedidoReq):
+    resposta: str  # "aceito" | "recusado" | "pendente"
+
+
+class LacunaReq(ComSubstituicao):
+    indice: int
+    resposta: str
+
+
+def _avisos(desde: int) -> list[str]:
+    return ia_funcoes.avisos[desde:]
+
+
+def _tarefa(dados: dict, tid: str):
+    t = next((t for t in ponte.tarefas(dados) if t.id == tid), None)
+    if t is None:
+        raise HTTPException(404, f"tarefa {tid} não encontrada")
+    return t
+
+
+def _pessoa_rede(dados: dict, pid: str):
+    p = next((p for p in ponte.rede(dados) if p.id == pid), None)
+    if p is None:
+        raise HTTPException(404, f"contato {pid} não encontrado")
+    return p
+
+
+def _carga(dados: dict) -> dict:
+    c, choques = ponte.carga(dados)
+    return {**para_dict(c), "pares_de_choque": choques}
+
+
+@api.post("/pendentes")
+def pendentes(req: ComDados) -> dict:
+    """Tarefas de cuidado que ainda estão com a cuidadora (candidatas a pedir ajuda)."""
+    return {"tarefas": [para_dict(t) for t in ponte.pendentes(req.dados)]}
+
+
+@api.post("/checkin")
+def checkin(req: Checkin) -> dict:
+    """Check-in -> tarefa a delegar (IA) + quem pode assumir (regras).
+
+    Crise (regra fixa, sem IA): para e devolve só a mensagem de apoio.
+    Desabafo: devolve a mensagem de apoio e continua.
+    """
+    if sinal_de_crise(req.resposta):
+        return {"crise": True, "mensagem": MENSAGEM_DE_APOIO}
+    n = len(ia_funcoes.avisos)
+    desabafo = MENSAGEM_DE_DESABAFO if sinal_de_desabafo(req.resposta) else None
+    candidatas = ponte.pendentes(req.dados)
+    if not candidatas:
+        return {"crise": False, "desabafo": desabafo, "tarefa": None, "aptas": [],
+                "mensagem": "Nenhuma tarefa pendente com você esta semana.", "avisos": _avisos(n)}
+    tid = ia.conduzir_checkin(CheckIn(respostas=[RespostaCheckIn(PERGUNTA_CHECKIN, req.resposta)]), candidatas)
+    tarefa = next((t for t in candidatas if t.id == tid), None)
+    if tarefa is None:
+        # Id fora da lista (modo falso usa ids do cenário): a tarefa com mais
+        # palavras em comum com a resposta, como em app/paginas/pedir.py.
+        palavras = set(req.resposta.lower().split())
+        tarefa = max(candidatas, key=lambda t: len(palavras & set(f"{t.titulo} {t.pessoa_cuidada}".lower().split())))
+    aptas = ponte.aptas(req.dados, tarefa)
+    return {"crise": False, "desabafo": desabafo, "tarefa": para_dict(tarefa),
+            "aptas": [{"id": p.id, "nome": p.nome} for p in aptas],
+            "mensagem": None if aptas else SEM_NINGUEM_APTO, "avisos": _avisos(n)}
+
+
+@api.post("/pedido")
+def pedido(req: PedidoReq) -> dict:
+    """Mensagem do pedido escrita pela IA (a cuidadora pode editar) + link do WhatsApp."""
+    n = len(ia_funcoes.avisos)
+    tarefa, pessoa = _tarefa(req.dados, req.tarefa_id), _pessoa_rede(req.dados, req.pessoa_id)
+    msg = ia.escrever_pedido(tarefa, pessoa).mensagem
+    contato = next((c for c in req.dados["contatos"] if c["id"] == pessoa.id), {})
+    return {"mensagem": msg, "whatsapp": guia.link_whatsapp(contato.get("telefone", ""), msg),
+            "avisos": _avisos(n)}
+
+
+@api.post("/responder_pedido")
+def responder_pedido(req: RespostaPedidoReq) -> dict:
+    """Aceito / recusado / pendente -> dados atualizados e termômetro recalculado (regras)."""
+    if req.resposta not in ("aceito", "recusado", "pendente"):
+        raise HTTPException(422, "resposta deve ser aceito, recusado ou pendente")
+    dados = copy.deepcopy(req.dados)
+    ponte.responder_pedido(dados, _tarefa(dados, req.tarefa_id), req.pessoa_id, req.resposta)
+    return {"dados": dados, "carga": _carga(dados),
+            "mensagem": TODOS_RECUSARAM if req.resposta == "recusado" else None}
+
+
+def _estado_do_guia(dados: dict, sub: dict) -> dict:
+    texto = guia.texto_guia(dados, sub)
+    g = ponte.guia_da_substituicao(sub, texto)
+    testado = sub.get("lacunas") is not None
+    pronto = testado and guia_pronto(g)  # regra: só libera testado e sem lacuna aberta
+    return {"sub": sub, "lacunas": sub.get("lacunas") or [], "testado": testado,
+            "abertas": sum(lac.aberta for lac in g.lacunas), "pronto": pronto,
+            "texto": texto if pronto else None,
+            "whatsapp": guia.link_whatsapp(sub.get("telefone", ""), guia.mensagem_convite(dados, sub)) if pronto else None}
+
+
+@api.post("/testar_guia")
+def testar_guia(req: ComSubstituicao) -> dict:
+    """O diferencial: a IA lê SÓ o guia, como quem vai cobrir, e devolve o que travaria.
+
+    Mantém as lacunas já respondidas e acrescenta as novas. O envio só libera
+    quando não sobra lacuna aberta (`pronto`; logica.guia_pronto).
+    """
+    n = len(ia_funcoes.avisos)
+    sub = copy.deepcopy(req.sub)
+    g = ponte.guia_da_substituicao(sub, guia.texto_guia(req.dados, sub))
+    respondidas = [lac for lac in sub.get("lacunas") or [] if lac.get("resposta", "").strip()]
+    ja = {r["pergunta"] for r in respondidas}
+    novas = [{"pergunta": lac.pergunta, "resposta": ""} for lac in ia.substituto_simulado(g) if lac.pergunta not in ja]
+    sub["lacunas"] = respondidas + novas
+    return {**_estado_do_guia(req.dados, sub), "avisos": _avisos(n)}
+
+
+@api.post("/responder_lacuna")
+def responder_lacuna(req: LacunaReq) -> dict:
+    """A cuidadora responde uma lacuna; quando não sobra nenhuma, vem o guia e o link do WhatsApp."""
+    sub = copy.deepcopy(req.sub)
+    lacunas = sub.get("lacunas") or []
+    if not 0 <= req.indice < len(lacunas):
+        raise HTTPException(404, "lacuna não encontrada")
+    lacunas[req.indice]["resposta"] = req.resposta.strip()
+    return _estado_do_guia(req.dados, sub)
 
 
 app.include_router(api)
