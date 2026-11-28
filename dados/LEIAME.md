@@ -43,7 +43,14 @@ Esses números valem para o modo falso. Com a IA de verdade, dois pontos ainda d
 - **Ids:** a IA gera ids próprios (por exemplo, `buscar_o_leo_na_escola_qui`), que não batem com as autorizações acima.
 - **Durações:** o relato não diz quanto duram o exame e o pagamento do passeio; a IA devolve 0 e as horas de cuidado ficam abaixo de 23 h.
 
-## Ainda falta
+## Avaliação da IA
 
-- `relatos/`: 10 relatos bagunçados, cada um com gabarito escrito antes de rodar a IA.
-- `avaliacao/`: 5 guias com uma lacuna conhecida e a tabela de resultados.
+- `relatos/relatos.json`: 10 relatos bagunçados, cada um com gabarito (pessoa, dia e hora) escrito antes de rodar a IA.
+- `avaliacao/guias.json`: 5 tarefas com uma lacuna conhecida, para medir o substituto simulado.
+- `avaliacao/avaliar.py`: roda tudo com a IA de verdade e escreve `avaliacao/resultados.md`. Na raiz, com a chave no ambiente e sem `IA_FAKE`:
+
+```bash
+python dados/avaliacao/avaliar.py
+```
+
+Leva uns 2 minutos (pausa de 4 s entre chamadas por causa do limite do Gemini gratuito; mude com `AVALIAR_PAUSA`). Os números do pitch saem só do `resultados.md`.
