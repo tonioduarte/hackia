@@ -121,7 +121,7 @@ O navegador abre em **http://localhost:8501**. Na página inicial, clique em **V
 
 Além do site, existe um **app de celular em Flutter** (`mobile/`) que conversa com uma **API em FastAPI** (`api/`). No app estão as telas Início, Pessoas, Rotina por voz, Remédios e Substituição. O app compilado para a web fica em `public/` e é publicado na Vercel junto com a API.
 
-**Versão online:** _(link da Vercel)_
+**Versão online:** [hackai-iota.vercel.app](https://hackai-iota.vercel.app). Abre no navegador, sem instalar nada.
 
 **Para rodar localmente** (precisa do [Flutter](https://docs.flutter.dev/get-started/install)), com o ambiente Python ativo:
 
