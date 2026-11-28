@@ -21,3 +21,14 @@ Dados fictícios; não substitui orientação médica.
 ## Transcrição por voz
 
 No navegador, o app grava o áudio e o servidor transcreve com Whisper local (`api/transcricao.py`, português, sem chave). O modelo `small` (~460 MB) é baixado na primeira gravação; para algo mais leve use `WHISPER_MODELO=base`. No celular, usa o reconhecimento de voz do próprio aparelho.
+
+## IA gratuita para organizar o relato
+
+Sem chave do Gemini/Anthropic, o servidor usa o leitor (`api/leitor.py`) para achar dia, horário e pessoa, e uma IA local gratuita ([Ollama](https://ollama.com)) para escrever título e detalhes:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull qwen2.5:3b
+```
+
+Sem o Ollama, os itens saem só do leitor (títulos mais crus).

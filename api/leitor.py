@@ -38,6 +38,8 @@ def _hora(frase: str) -> str | None:
         h, mi = int(m.group(1)), int(m.group(2) or 0)
         if m.group(3) in ("da tarde", "da noite") and h < 12:
             h += 12
+        elif not m.group(3) and 1 <= h <= 6 and not m.group(2):
+            h += 12  # "às quatro" no dia a dia é 16h; madrugada vem com "da manhã"
         if 0 <= h <= 23 and 0 <= mi <= 59:
             return f"{h:02d}:{mi:02d}"
     return None
@@ -75,6 +77,7 @@ def _titulo(frase: str) -> str:
                r"(\s*da (manhã|tarde|noite))?\b", "", t, flags=re.I)
     t = re.sub(r"^(todo dia|todos os dias|diariamente)\s*", "", t.strip(), flags=re.I)
     t = re.sub(r"\s+([,.;])", r"\1", re.sub(r"\s{2,}", " ", t)).strip(" ,.;-")
+    t = re.sub(r"\s+e\s*,", ",", t)
     t = re.sub(r"(\s+(e|de|da|do|no|na|ao|às|as))+$", "", t, flags=re.I)
     return (t[:1].upper() + t[1:])[:80] if t else frase[:80]
 

@@ -21,7 +21,7 @@ from app.agenda import hhmm, minutos
 from app.estado import DEMO, DIAS
 from app.ficha import markdown as ficha_markdown
 from contratos import para_dict
-from api import leitor, transcricao
+from api import leitor, llm_local, transcricao
 from ia import extrair_tarefas, funcoes as ia_funcoes, modo_falso
 
 app = FastAPI(title="cuidAI API")
@@ -103,12 +103,18 @@ def extrair(req: Relato) -> dict:
     """Relato -> itens de rotina. Usa a IA; sem IA (modo falso, sem chave ou falha), o leitor simples."""
     demo = {p["id"] for p in req.dados["pessoas"]} == {p["id"] for p in DEMO["pessoas"]}
     avisos = len(ia_funcoes.avisos)
-    ex = None if (modo_falso() and not demo) else extrair_tarefas(_contexto(req.dados) + req.relato)
+    ex = None if modo_falso() else extrair_tarefas(_contexto(req.dados) + req.relato)
     if ex is None or (len(ia_funcoes.avisos) > avisos and not demo):
         itens, perguntas = leitor.ler(req.relato, req.dados["pessoas"])
         for it in itens:
             it["fim"] = hhmm(minutos(it["inicio"]) + 60)
-        return {"itens": itens, "perguntas": perguntas, "fonte": "leitor"}
+        fonte = "leitor"
+        if itens and llm_local.disponivel():
+            try:
+                itens, fonte = llm_local.refinar(itens), "ia_local"
+            except (OSError, ValueError, KeyError):
+                pass
+        return {"itens": itens, "perguntas": perguntas, "fonte": fonte}
     itens = []
     for t in ex.tarefas:
         pid = _id_pessoa(req.dados, t.pessoa_cuidada)

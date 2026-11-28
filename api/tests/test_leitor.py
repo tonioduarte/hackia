@@ -13,3 +13,15 @@ def test_pergunta_quando_falta_informacao():
     itens, perguntas = ler("Buscar remédio do Davi sexta. A Ana tem consulta terça às 9h.", PESSOAS)
     assert itens == []
     assert len(perguntas) == 2
+
+
+def test_extrair_sem_ia_local_usa_leitor(monkeypatch):
+    from api import llm_local
+    from api.main import Relato, extrair
+
+    monkeypatch.setenv("IA_FAKE", "1")
+    monkeypatch.setattr(llm_local, "disponivel", lambda: False)
+    dados = {"pessoas": [{"id": "p1", "nome": "Maria", "relacao": "Mãe", "idade": 80}]}
+    r = extrair(Relato(dados=dados, relato="Minha mãe tem dentista terça às 14h."))
+    assert r["fonte"] == "leitor"
+    assert [(i["pessoa"], i["dias"], i["inicio"]) for i in r["itens"]] == [("p1", ["ter"], "14:00")]
