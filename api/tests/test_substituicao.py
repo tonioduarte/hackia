@@ -31,3 +31,11 @@ def test_cida_sem_autorizacao_para_o_leo_continua_travada(monkeypatch):
     r = _testar_e_responder(monkeypatch, "cida", ["leo"], "11:00", "13:00")
     assert r["sem_autorizacao"] and not r["pronto"] and r["whatsapp"] is None
     assert any("autorização" in x for x in r["impedimentos"])
+
+
+def test_previa_responde_com_o_que_foi_preenchido_nas_lacunas():
+    from app import guia
+    sub = {"id": "s1", "contato_id": "joao", "contato_nome": "João", "telefone": "", "dia": "qui",
+           "inicio": "07:00", "fim": "12:00", "pessoas": ["jose"],
+           "lacunas": [{"pergunta": "Qual laboratório?", "resposta": "Lab Vida, Rua das Flores 120"}]}
+    assert "Rua das Flores" in guia.responder(DEMO, sub, "Onde fica o laboratório?")

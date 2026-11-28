@@ -113,6 +113,11 @@ def responder(dados: dict, sub: dict, pergunta: str) -> str:
         return ("Atenção: " + "; ".join(f"{n} tem alergia a {a}" for n, a in perigo)
                 + f". Não dê nem deixe ter contato. Para qualquer remédio fora do guia, ligue para a {marina}: "
                 + f"{formatar_tel(dados['cuidadora']['telefone'])}." + fonte)
+    palavras = {w for w in re.findall(r"\w+", q) if len(w) >= 5}
+    resp = [f"• {lac['pergunta']} {lac['resposta']}" for lac in sub.get("lacunas") or []
+            if lac.get("resposta", "").strip() and palavras & set(re.findall(r"\w+", _norm(lac["pergunta"])))]
+    if resp:
+        return "\n".join(resp) + f"\n\n_Fonte: resposta da {marina} no teste do guia._"
     if "alergi" in q:
         return "\n".join(f"• {p['nome']}: {', '.join(p['alergias']) or 'nenhuma alergia informada'}"
                          for p in alvo) + fonte

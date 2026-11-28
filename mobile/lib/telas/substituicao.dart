@@ -359,6 +359,7 @@ class _GuiaTelaState extends State<GuiaTela> {
   String? _link;
   bool _digitando = true, _conversou = false;
   List<String> _impedimentos = [];
+  bool _semAutorizacao = false;
 
   String get _nome => primeiro(widget.sub['contato_nome'] as String);
 
@@ -402,6 +403,7 @@ class _GuiaTelaState extends State<GuiaTela> {
       ..clear()
       ..addAll((r['sub'] as Map).cast<String, dynamic>());
     _impedimentos = List<String>.from((r['impedimentos'] as List?) ?? const []);
+    _semAutorizacao = r['sem_autorizacao'] == true;
     estado.salvar();
   }
 
@@ -572,18 +574,26 @@ class _GuiaTelaState extends State<GuiaTela> {
           ),
           if (_impedimentos.isNotEmpty)
             Container(
-              key: const Key('travado'),
+              key: Key(_semAutorizacao ? 'travado' : 'aviso'),
               width: double.infinity,
-              color: const Color(0xFFFDECEA),
+              color: _semAutorizacao ? const Color(0xFFFDECEA) : const Color(0xFFFFF4E0),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 children: [
-                  const Icon(Icons.block, color: Color(0xFFB3261E), size: 20),
+                  Icon(
+                    _semAutorizacao ? Icons.block : Icons.info_outline,
+                    color: _semAutorizacao ? const Color(0xFFB3261E) : const Color(0xFF8A5A00),
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Envio travado: ${_impedimentos.join('; ')}',
-                      style: sans(12.5, cor: const Color(0xFFB3261E), altura: 1.4),
+                      '${_semAutorizacao ? 'Envio travado' : 'Atenção'}: ${_impedimentos.join('; ')}',
+                      style: sans(
+                        12.5,
+                        cor: _semAutorizacao ? const Color(0xFFB3261E) : const Color(0xFF8A5A00),
+                        altura: 1.4,
+                      ),
                     ),
                   ),
                 ],
