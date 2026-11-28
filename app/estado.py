@@ -16,10 +16,14 @@ DIAS_NOME = {"seg": "Segunda", "ter": "Terça", "qua": "Quarta", "qui": "Quinta"
              "sex": "Sexta", "sab": "Sábado", "dom": "Domingo"}
 UTEIS = DIAS[:5]
 
+# Telefones de exemplo: números INVÁLIDOS de propósito ((11) 0000-00xx). Números
+# com formato real (ex.: 11 98888-7777) podem ser de pessoas reais, e o botão
+# "Enviar pelo WhatsApp" mandaria a mensagem para um desconhecido. Para a demo,
+# troque os do João e da Ana pelos celulares da equipe na tela Perfil.
 DEMO = {
     "cuidadora": {
         "nome": "Marina Souza",
-        "telefone": "5511999990000",
+        "telefone": "551100000001",
         "cidade": "São Paulo, SP",
         "trabalho": {"dias": UTEIS, "inicio": "07:00", "fim": "14:00"},
     },
@@ -40,7 +44,7 @@ DEMO = {
                 "Fica agitado depois das 18h; ajuda colocar o rádio.",
                 "Cartão do SUS e documentos na gaveta da cozinha.",
             ],
-            "contatos": [{"nome": "Dra. Helena (geriatra, UBS Vila Mariana)", "telefone": "1133334444"}],
+            "contatos": [{"nome": "Dra. Helena (geriatra, UBS Vila Mariana)", "telefone": "1100000011"}],
         },
         {
             "id": "rafael", "nome": "Rafael", "relacao": "Irmão", "idade": 34,
@@ -59,7 +63,7 @@ DEMO = {
                 "Orientação da equipe de reabilitação: dor de cabeça forte com suor e rosto vermelho "
                 "é sinal de alerta. Ligar para o SAMU (192).",
             ],
-            "contatos": [{"nome": "Centro de Reabilitação Lucy", "telefone": "1155556666"}],
+            "contatos": [{"nome": "Centro de Reabilitação Lucy", "telefone": "1100000012"}],
         },
         {
             "id": "leo", "nome": "Léo", "relacao": "Filho", "idade": 7,
@@ -78,7 +82,7 @@ DEMO = {
                 "Em crise: lugar calmo, abafador de ruído e o dinossauro Rex.",
                 "Só come alimentos separados no prato azul; não forçar.",
             ],
-            "contatos": [{"nome": "Secretaria da EMEF Jardim", "telefone": "1122221111"}],
+            "contatos": [{"nome": "Secretaria da EMEF Jardim", "telefone": "1100000013"}],
         },
     ],
     "rotina": [
@@ -103,13 +107,13 @@ DEMO = {
     ],
     "contatos": [
         # `janelas` e `autoriza` (pessoas cuidadas) alimentam as regras de logica/ via app/ponte.py.
-        {"id": "joao", "nome": "João Souza", "relacao": "Irmão", "telefone": "5511988887777",
+        {"id": "joao", "nome": "João Souza", "relacao": "Irmão", "telefone": "551100000002",
          "disponibilidade": "Quinta, 7h às 12h",
          "janelas": [{"dia": "qui", "inicio": "07:00", "fim": "12:00"}], "autoriza": ["leo"]},
-        {"id": "ana", "nome": "Ana Souza", "relacao": "Irmã", "telefone": "5511977776666",
+        {"id": "ana", "nome": "Ana Souza", "relacao": "Irmã", "telefone": "551100000003",
          "disponibilidade": "Dias úteis depois das 16h",
          "janelas": [{"dia": d, "inicio": "16:00", "fim": "21:00"} for d in UTEIS], "autoriza": ["leo"]},
-        {"id": "cida", "nome": "Cida Almeida", "relacao": "Cuidadora diarista", "telefone": "5511966665555",
+        {"id": "cida", "nome": "Cida Almeida", "relacao": "Cuidadora diarista", "telefone": "551100000004",
          "disponibilidade": "Sábados",
          "janelas": [{"dia": "sab", "inicio": "08:00", "fim": "18:00"}], "autoriza": []},
     ],

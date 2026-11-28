@@ -15,8 +15,28 @@ def marca(tamanho: str = "1.9rem") -> str:
     return f'<span class="qa-logo" style="font-size:{tamanho}">cuid<b>AI</b></span>'
 
 
+TRANSICAO_JS = """<script>
+(() => {
+  if (window.__qaTransicao) return;
+  window.__qaTransicao = true;
+  let caminho = location.pathname;
+  setInterval(() => {
+    if (location.pathname === caminho) return;
+    caminho = location.pathname;
+    const bloco = document.querySelector('[data-testid="stMainBlockContainer"]');
+    if (!bloco) return;
+    bloco.classList.remove("qa-troca");
+    void bloco.offsetWidth;
+    bloco.classList.add("qa-troca");
+    document.querySelector('[data-testid="stMain"]')?.scrollTo({top: 0, behavior: "smooth"});
+  }, 120);
+})();
+</script>"""
+
+
 def aplicar_estilo() -> None:
     st.html(f"<style>{CSS}</style>")
+    st.html(TRANSICAO_JS, unsafe_allow_javascript=True)
 
 
 def rotulo(numero: str, texto: str) -> None:

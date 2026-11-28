@@ -157,6 +157,6 @@ FICHAS = {
 }
 
 CONTATOS_EXTRA = {
-    "leo": [{"nome": "Dr. Paulo (neuropediatra)", "telefone": "1144443333"},
-            {"nome": "Clínica Crescer (TO e fono)", "telefone": "1166667777"}],
+    "leo": [{"nome": "Dr. Paulo (neuropediatra)", "telefone": "1100000014"},
+            {"nome": "Clínica Crescer (TO e fono)", "telefone": "1100000015"}],
 }
