@@ -16,15 +16,29 @@ Hack IA Brasil · Eixo **Saúde** · Todos os dados da demo são fictícios
 
 ## Sumário
 
+- [O problema e o impacto](#o-problema-e-o-impacto)
 - [Como funciona](#como-funciona)
+- [O que é inovador](#o-que-é-inovador)
+- [Como seria aplicado na vida real](#como-seria-aplicado-na-vida-real)
 - [Rodar em 1 minuto](#rodar-em-1-minuto)
+- [App Flutter e API (opcional)](#app-flutter-e-api-opcional)
 - [Instalação](#instalação)
 - [Configurar a IA](#configurar-a-ia)
 - [Roteiro da demo](#roteiro-da-demo)
 - [Testes e avaliação da IA](#testes-e-avaliação-da-ia)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Segurança e limites](#segurança-e-limites)
-- [Ferramentas e modelos](#ferramentas-e-modelos)
+- [Ferramentas, modelos e APIs](#ferramentas-modelos-e-apis)
+
+---
+
+## O problema e o impacto
+
+A **geração sanduíche** cuida dos filhos e dos pais idosos ao mesmo tempo. No Brasil, são **955 mil pessoas**, e **60,2% são mulheres**. Dessas cuidadoras, **33,6% estão fora do mercado de trabalho**, contra 6,1% de quem não cuida. A renda delas é **34,4% menor** (FGV IBRE, Janaína Feijó, com dados da PNAD Contínua do 4º tri. de 2023).
+
+O peso não aparece porque fica na cabeça de uma pessoa só. Quando ela adoece ou precisa faltar, ninguém sabe o horário do remédio, o jejum do exame ou quem pode buscar a criança. A ajuda até existe, mas se perde na passagem.
+
+**Impacto esperado:** a cuidadora vê o próprio peso em números, pede ajuda de um jeito concreto (uma tarefa, um horário) e entrega a quem aceitar um guia que já foi testado. Assim, menos coisas ficam esquecidas, e quem cuida tem mais espaço para trabalhar, descansar e cuidar de si.
 
 ---
 
@@ -42,11 +56,42 @@ A IA interpreta e escreve. As contas, os horários e "quem pode assumir" são de
 
 ---
 
+## O que é inovador
+
+| Apps existentes | O que fazem | O que não fazem |
+| --- | --- | --- |
+| ianacare, CareCircle | Pedidos de ajuda e agenda compartilhada | Conferir se quem aceitou sabe fazer a tarefa |
+| Cuidador APP | Escala de turnos de cuidadores | Ler a rotina como a família fala |
+
+O que o cuidAI tem de novo:
+
+1. **Rotina falada, não formulário.** A cuidadora conta a semana por voz, do jeito que fala (*"meu pai tem exame às oito, em jejum"*). A IA organiza o relato e mostra de qual frase saiu cada tarefa.
+2. **Pedido concreto, não "me ajuda".** A IA escreve um pedido para **uma** tarefa, a uma pessoa que as regras dizem que pode assumir.
+3. **Substituto simulado.** Antes de enviar, uma IA lê o guia **como se fosse quem vai cobrir** e pergunta o que travaria (*"o exame é em jejum desde que horas?"*). O guia só é liberado depois que essas perguntas são respondidas.
+4. **IA onde ela ajuda, regras onde é preciso garantir.** Crise, autorização para buscar criança e choques de horário são decididos por regras testadas, nunca pela IA.
+
+---
+
+## Como seria aplicado na vida real
+
+- **Quem usa:** a cuidadora principal, no celular. Quem cobre (irmão, vizinha, cuidadora contratada) não precisa instalar nada, porque recebe o guia pelo **WhatsApp**.
+- **Quando:** na semana normal, para enxergar o peso e dividir tarefas, e na ausência (doença, viagem, plantão), para passar o bastão sem perder informação.
+- **Caminhos de chegada:** agentes comunitários e equipes da **Estratégia Saúde da Família (SUS)**, que já acompanham idosos dependentes e suas famílias, além de CRAS, associações de cuidadores e RH de empresas, como apoio a funcionárias que cuidam.
+- **Próximos passos:** testar com cuidadoras reais, ligar o envio pelo WhatsApp (o bot já existe em `bot/`) e permitir que quem cobre responda ao guia, atualizando o painel.
+
+---
+
 ## Rodar em 1 minuto
 
-Sem chave de API, com respostas fixas (modo falso):
+O caminho principal de teste é o **site em Streamlit**, que tem o fluxo completo. Abaixo, ele roda sem chave de API, com respostas fixas (modo falso). Para ver a IA de verdade, siga [Configurar a IA](#configurar-a-ia).
+
+Requisitos: **Git** e **Python 3.11 ou 3.12**.
+
+**Windows (PowerShell):**
 
 ```powershell
+git clone https://github.com/tonioduarte/hackia.git
+cd hackia
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -54,13 +99,50 @@ $env:IA_FAKE = "1"
 streamlit run streamlit_app.py
 ```
 
-Na página inicial, clique em **Ver demonstração** para entrar com os dados da Marina.
+**Linux ou Mac:**
+
+```bash
+git clone https://github.com/tonioduarte/hackia.git
+cd hackia
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export IA_FAKE=1
+streamlit run streamlit_app.py
+```
+
+O navegador abre em **http://localhost:8501**. Na página inicial, clique em **Ver demonstração** para entrar com os dados da Marina, a cuidadora fictícia. Depois, siga o [Roteiro da demo](#roteiro-da-demo).
+
+> Use o `requirements.txt` para rodar localmente. O `pyproject.toml` serve só para o deploy na Vercel e exige Python 3.12.
+
+---
+
+## App Flutter e API (opcional)
+
+Além do site, existe um **app de celular em Flutter** (`mobile/`) que conversa com uma **API em FastAPI** (`api/`). No app estão as telas Início, Pessoas, Rotina por voz, Remédios e Substituição. O app compilado para a web fica em `public/` e é publicado na Vercel junto com a API.
+
+**Versão online:** _(link da Vercel)_
+
+**Para rodar localmente** (precisa do [Flutter](https://docs.flutter.dev/get-started/install)), com o ambiente Python ativo:
+
+```bash
+# Terminal 1: API (na raiz do repositório)
+export GEMINI_API_KEY="sua-chave"        # ou: export IA_FAKE=1
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+
+# Terminal 2: app
+cd mobile
+flutter pub get
+flutter run -d chrome
+```
+
+No celular físico, ajuste o endereço do servidor em **Perfil** (por exemplo, `http://192.168.0.10:8000/api`). Mais detalhes, como a transcrição de voz com Whisper e a IA local com Ollama, estão em [`mobile/README.md`](mobile/README.md).
 
 ---
 
 ## Instalação
 
-Requer **Python 3.11** ou mais novo.
+Requer **Python 3.11 ou 3.12**. Rode os comandos na raiz do repositório, depois do `git clone`.
 
 <details open>
 <summary><b>Windows (PowerShell)</b></summary>
@@ -150,10 +232,16 @@ streamlit run streamlit_app.py
 | `IA_LIMITE_SUBSTITUTO_S` | `20` | Segundos de espera pelo modelo do substituto antes de tentar o Flash-Lite |
 | `IA_MODELO` | `claude-opus-5-5` | Modelo do Claude |
 | `IA_ESFORCO` | `low` | Esforço do Claude (`low`, `medium` ou `high`) |
+| `WHISPER_MODELO` | `small` | Modelo do Whisper local para transcrever a voz (API) |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | nenhum | Só para o bot de WhatsApp (`python -m bot.whatsapp`); veja o início de `bot/whatsapp.py` |
+
+Resumo para os jurados: **sem nenhuma variável**, use `IA_FAKE=1`. Para ver a IA de verdade, basta **`GEMINI_API_KEY`**.
 
 ---
 
 ## Roteiro da demo
+
+No site em Streamlit, depois de clicar em **Ver demonstração**:
 
 1. **Início:** o termômetro da semana e a lista de choques de horário.
 2. **Pedir ajuda:** responda *"o exame do meu pai na quinta"*. A IA escolhe a tarefa, as regras mostram quem pode assumir, e o pedido sai pronto. Clique em **Assumiu** e veja o termômetro cair.
@@ -188,23 +276,19 @@ python dados/avaliacao/avaliar.py
 ## Estrutura do projeto
 
 ```text
-cuidAI/
-├── streamlit_app.py      # entrada do app e navegação
+hackia/
+├── streamlit_app.py      # site (Streamlit): entrada e navegação
 ├── contratos.py          # formatos compartilhados: Pessoa, Tarefa, Guia, Lacuna...
 ├── app/                  # telas do Streamlit e ponte.py (telas -> regras e IA)
 ├── ia/                   # chamadas ao Gemini e ao Claude, prompts e schemas
 ├── logica/               # regras testadas: termômetro, choques, quem pode, crise
+├── api/                  # API FastAPI usada pelo app Flutter (e pela Vercel)
+├── mobile/               # código do app Flutter
+├── public/               # app Flutter já compilado para a web (servido na Vercel)
+├── bot/                  # bot de WhatsApp (Twilio Sandbox) e modo console
 ├── dados/                # cenário fictício, modo falso, relatos e avaliação
 └── scripts/              # instalação no Linux
 ```
-
-| Pasta | Responsável |
-| --- | --- |
-| `ia/` | Pessoa 1 |
-| `app/` e `streamlit_app.py` | Pessoa 2 |
-| `logica/` | Pessoa 3 |
-| `dados/` e `README.md` | Pessoa 4 |
-| `contratos.py` | Pessoas 1 e 3, mudança só avisando |
 
 Regras para agentes de código (Claude Code, Cursor etc.): [`AGENTS.md`](AGENTS.md).
 
@@ -220,14 +304,21 @@ Regras para agentes de código (Claude Code, Cursor etc.): [`AGENTS.md`](AGENTS.
 
 ---
 
-## Ferramentas e modelos
+## Ferramentas, modelos e APIs
 
 | Uso | Ferramenta |
 | --- | --- |
-| IA padrão | Gemini 3.5 Flash-Lite e Gemini 3.5 Flash (substituto simulado), via Google AI Studio, SDK `google-genai` |
-| IA alternativa | Claude Opus 5.5 (`claude-opus-5-5`), via API da Anthropic, SDK oficial em Python |
-| Interface | Streamlit |
+| IA padrão | **Gemini 3.5 Flash-Lite** (organizar o relato, check-in, pedido) e **Gemini 3.5 Flash** (substituto simulado), pela **API do Google AI Studio** com o SDK `google-genai` |
+| IA alternativa | **Claude Opus 5.5** (`claude-opus-5-5`), pela **API da Anthropic** com o SDK oficial em Python |
+| Transcrição de voz | Whisper local (`faster-whisper`) e, na Vercel, o Gemini |
+| IA local sem chave (opcional) | Ollama com `qwen2.5:3b`, para o app Flutter |
+| Site | Streamlit |
+| App de celular | Flutter (Dart) |
+| API | FastAPI + Uvicorn |
+| Hospedagem | Vercel (API + app web) |
+| WhatsApp | API da Twilio (Sandbox) |
 | Ficha em Word | `python-docx` |
 | Testes | `pytest` |
+| Apoio ao desenvolvimento | Claude Code e Devin |
 
-Na submissão, declarar o modelo usado de fato na demo.
+Na demo, o modelo usado de fato foi o **Gemini** (Flash-Lite e Flash).
