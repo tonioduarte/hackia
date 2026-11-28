@@ -371,7 +371,9 @@ class RelatoTela extends StatefulWidget {
 
 class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateMixin {
   final _texto = TextEditingController(
-    text: 'Meu pai tem exame de sangue quinta às oito, em jejum. O Léo sai meio-dia, minha irmã Ana às vezes busca.',
+    text: !estado.demo
+        ? ''
+        : 'Meu pai tem exame de sangue quinta às oito, em jejum. O Léo sai meio-dia, minha irmã Ana às vezes busca.',
   );
   final _voz = SpeechToText();
   late final _pulso = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));

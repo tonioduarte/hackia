@@ -21,8 +21,14 @@ def _norm(t: str) -> str:
     return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
 
 
+_NUMEROS = {"uma": 1, "um": 1, "duas": 2, "dois": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7,
+            "oito": 8, "nove": 9, "dez": 10, "onze": 11, "doze": 12}
+
+
 def _hora(frase: str) -> str | None:
     f = _norm(frase)
+    f = re.sub(r"\b(as|a|das|pras) (" + "|".join(_NUMEROS) + r")( e meia)?\b",
+               lambda m: f"{m.group(1)} {_NUMEROS[m.group(2)]}" + (":30" if m.group(3) else "h"), f)
     if "meio-dia" in f or "meio dia" in f:
         return "12:00"
     for m in _HORA.finditer(f):
@@ -65,6 +71,8 @@ def _titulo(frase: str) -> str:
     t = re.sub(r"\b(às|as|a partir das|pras|para as)?\s*\d{1,2}([:h]\d{2})?\s*(h|hs|horas)?\b(\s*da (manhã|tarde|noite))?",
                "", t, flags=re.I)
     t = re.sub(r"\b(ao )?meio[- ]dia\b", "", t, flags=re.I)
+    t = re.sub(r"\b(às|as|das|pras) (uma|duas|três|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)( e meia)?"
+               r"(\s*da (manhã|tarde|noite))?\b", "", t, flags=re.I)
     t = re.sub(r"^(todo dia|todos os dias|diariamente)\s*", "", t.strip(), flags=re.I)
     t = re.sub(r"\s+([,.;])", r"\1", re.sub(r"\s{2,}", " ", t)).strip(" ,.;-")
     t = re.sub(r"(\s+(e|de|da|do|no|na|ao|às|as))+$", "", t, flags=re.I)
