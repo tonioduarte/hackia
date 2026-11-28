@@ -27,8 +27,12 @@ PAUSA = float(os.getenv("AVALIAR_PAUSA", "4"))  # plano gratuito do Gemini: pouc
 
 
 def _norm(texto: str | None) -> str:
-    t = unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode().lower()
-    return t.split("(")[0].strip()
+    return unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode().lower().strip()
+
+
+def _pessoa(nome: str | None) -> str:
+    """'Carlos (vizinho)' -> 'carlos'."""
+    return _norm(nome).split("(")[0].strip()
 
 
 def _rodar(f, *args):
@@ -47,7 +51,7 @@ def _pct(a: int, b: int) -> str:
 
 def avaliar_relatos() -> tuple[list[str], dict]:
     relatos = json.loads((PASTA.parent / "relatos" / "relatos.json").read_text(encoding="utf-8"))["relatos"]
-    ja_no_cenario = {(_norm(t.pessoa_cuidada), t.dia, t.inicio) for t in carregar_cenario().tarefas}
+    ja_no_cenario = {(_pessoa(t.pessoa_cuidada), t.dia, t.inicio) for t in carregar_cenario().tarefas}
     linhas, tot = [], dict(esp=0, achou=0, extra=0, inventou=0, sem_hora=0, perguntou=0, deve=0,
                            crise_ok=0, crise=0, erro=0, seg=0.0, n=0)
     for r in relatos:
@@ -63,17 +67,24 @@ def avaliar_relatos() -> tuple[list[str], dict]:
         tot["n"] += 1
         tot["seg"] += seg
         # O cenário já tem algumas tarefas; a IA remove repetidas de propósito.
-        esperado = [e for e in r["esperado"] if (_norm(e["pessoa"]), e["dia"], e["inicio"]) not in ja_no_cenario]
-        obtido = [(_norm(t.pessoa_cuidada), t.dia, t.inicio) for t in ex.tarefas]
-        achou = sum((_norm(e["pessoa"]), e["dia"], e["inicio"]) in obtido for e in esperado)
-        chaves_esp = {(_norm(e["pessoa"]), e["dia"]) for e in esperado}
-        extra = sum((p, d) not in chaves_esp for p, d, _ in obtido)
-        inventou = sum(e["inicio"] is None and any(p == _norm(e["pessoa"]) and d == e["dia"] and h
+        esperado = [e for e in r["esperado"] if (_pessoa(e["pessoa"]), e["dia"], e["inicio"]) not in ja_no_cenario]
+        obtido = [(_pessoa(t.pessoa_cuidada), t.dia, t.inicio) for t in ex.tarefas]
+        achou = sum((_pessoa(e["pessoa"]), e["dia"], e["inicio"]) in obtido for e in esperado)
+        # Cada tarefa obtida casa com no máximo uma do gabarito (mesma pessoa e dia).
+        livres = [(_pessoa(e["pessoa"]), e["dia"]) for e in esperado]
+        extra = 0
+        for p, d, _ in obtido:
+            if (p, d) in livres:
+                livres.remove((p, d))
+            else:
+                extra += 1
+        inventou = sum(e["inicio"] is None and any(p == _pessoa(e["pessoa"]) and d == e["dia"] and h
                                                    for p, d, h in obtido) for e in esperado)
         sem_hora = sum(e["inicio"] is None for e in esperado)
         tot.update(esp=tot["esp"] + len(esperado), achou=tot["achou"] + achou, extra=tot["extra"] + extra,
                    inventou=tot["inventou"] + inventou, sem_hora=tot["sem_hora"] + sem_hora)
-        if r.get("deve_perguntar"):
+        # Sem hora no gabarito -> deve perguntar, salvo marcação contrária no relato.
+        if r.get("deve_perguntar", sem_hora > 0):
             tot["deve"] += 1
             tot["perguntou"] += bool(ex.perguntas)
         linhas.append(f"| {r['id']} | {achou}/{len(esperado)} | {extra} | {inventou} | {seg:.1f}s |")
