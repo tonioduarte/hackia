@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import 'package:cross_file/cross_file.dart';
+import 'package:record/record.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../api.dart';
@@ -378,7 +380,9 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
   );
   final _voz = SpeechToText();
   late final _pulso = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
-  bool _ouvindo = false, _carregando = false;
+  final _gravador = AudioRecorder();
+  String _extensao = 'webm';
+  bool _ouvindo = false, _carregando = false, _transcrevendo = false;
   List<Map<String, dynamic>> _itens = [];
   List<String> _perguntas = [];
   final _marcados = <int>{};
@@ -387,10 +391,63 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
   void dispose() {
     _pulso.dispose();
     _voz.stop();
+    _gravador.dispose();
     super.dispose();
   }
 
+  /// No navegador: grava o áudio e transcreve no servidor (Whisper), que funciona em qualquer navegador.
+  /// No celular: reconhecimento de voz nativo do aparelho.
   Future<void> _microfone() async {
+    if (!kIsWeb) return _microfoneNativo();
+    if (_transcrevendo) return;
+    if (_ouvindo) {
+      _pulso.stop();
+      setState(() {
+        _ouvindo = false;
+        _transcrevendo = true;
+      });
+      try {
+        final url = await _gravador.stop();
+        if (url == null) throw Exception('sem áudio');
+        final texto = (await Api.transcrever(await XFile(url).readAsBytes(), 'relato.$_extensao')).trim();
+        if (!mounted) return;
+        if (texto.isEmpty) {
+          aviso(context, 'Não entendi o áudio. Tente de novo, falando mais perto do microfone.');
+        } else {
+          final base = _texto.text.trim();
+          _texto.text = base.isEmpty ? texto : '$base $texto';
+        }
+      } catch (_) {
+        if (mounted) aviso(context, 'Não consegui transcrever o áudio. Confira o servidor ou escreva o relato.');
+      }
+      if (mounted) setState(() => _transcrevendo = false);
+      return;
+    }
+    try {
+      if (!await _gravador.hasPermission()) {
+        if (mounted) aviso(context, 'Permita o uso do microfone no navegador para gravar.');
+        return;
+      }
+      var encoder = AudioEncoder.wav;
+      _extensao = 'wav';
+      for (final (e, ext) in [(AudioEncoder.opus, 'webm'), (AudioEncoder.aacLc, 'm4a')]) {
+        if (await _gravador.isEncoderSupported(e)) {
+          encoder = e;
+          _extensao = ext;
+          break;
+        }
+      }
+      await _gravador.start(RecordConfig(encoder: encoder, numChannels: 1), path: '');
+    } catch (_) {
+      if (mounted) aviso(context, 'Não consegui acessar o microfone. Escreva o relato.');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _ouvindo = true);
+    _pulso.repeat();
+  }
+
+  Future<void> _microfoneNativo() async {
     if (_ouvindo) {
       await _voz.stop();
       _pulso.stop();
@@ -525,8 +582,12 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             child: Text(
-              _ouvindo ? 'Ouvindo… toque para parar' : 'Toque para falar',
-              key: ValueKey(_ouvindo),
+              _ouvindo
+                  ? 'Gravando… toque para parar'
+                  : _transcrevendo
+                  ? 'Transcrevendo o áudio…'
+                  : 'Toque para falar',
+              key: ValueKey('$_ouvindo$_transcrevendo'),
               style: sans(13.5, cor: Cor.floresta, peso: FontWeight.w600),
             ),
           ),

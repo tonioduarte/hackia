@@ -10,7 +10,7 @@ import copy
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,7 +21,7 @@ from app.agenda import hhmm, minutos
 from app.estado import DEMO, DIAS
 from app.ficha import markdown as ficha_markdown
 from contratos import para_dict
-from api import leitor
+from api import leitor, transcricao
 from ia import extrair_tarefas, funcoes as ia_funcoes, modo_falso
 
 app = FastAPI(title="cuidAI API")
@@ -87,6 +87,15 @@ def _id_pessoa(dados: dict, nome: str) -> str | None:
 def _contexto(dados: dict) -> str:
     quem = "; ".join(f"{p['nome']} ({p.get('relacao', '')}, {p.get('idade', '')} anos)" for p in dados["pessoas"])
     return f"Pessoas de quem eu cuido: {quem}.\n\n" if quem else ""
+
+
+@api.post("/transcrever")
+async def transcrever(audio: UploadFile = File(...)) -> dict:
+    """Áudio gravado no app (webm/ogg/m4a/wav) -> texto em português."""
+    try:
+        return {"texto": transcricao.transcrever(await audio.read())}
+    except transcricao.Indisponivel as e:
+        raise HTTPException(503, str(e)) from e
 
 
 @api.post("/extrair")

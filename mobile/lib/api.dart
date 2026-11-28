@@ -28,5 +28,13 @@ class Api {
       ((await _post('/perguntar', {'sub': sub, 'pergunta': pergunta})) as Map)['resposta'] as String;
   static Future<Map<String, dynamic>> extrair(String relato) async =>
       (await _post('/extrair', {'relato': relato})) as Map<String, dynamic>;
+  static Future<String> transcrever(List<int> audio, String nome) async {
+    final req = http.MultipartRequest('POST', Uri.parse('${estado.apiUrl}/transcrever'))
+      ..files.add(http.MultipartFile.fromBytes('audio', audio, filename: nome));
+    final r = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 120)));
+    if (r.statusCode != 200) throw Exception('Erro ${r.statusCode}');
+    return (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['texto'] as String;
+  }
+
   static Future<String> ics() async => (await _post('/ics', {}, texto: true)) as String;
 }

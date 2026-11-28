@@ -5,3 +5,5 @@ python-docx>=1.1,<2
 google-genai>=3.6,<4  # IA padrão: Gemini (ia/provedor_gemini.py)
 fastapi>=0.115,<1  # API do app Flutter (api/main.py)
 uvicorn>=0.30,<1
+faster-whisper>=1.0,<2  # transcrição do relato por voz (api/transcricao.py)
+python-multipart>=0.0.9  # upload de áudio na API

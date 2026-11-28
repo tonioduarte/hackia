@@ -17,3 +17,7 @@ flutter run -d chrome          # ou um emulador Android / celular
 
 No celular físico, ajuste o endereço do servidor em Perfil (ex.: `http://192.168.0.10:8000/api`).
 Dados fictícios; não substitui orientação médica.
+
+## Transcrição por voz
+
+No navegador, o app grava o áudio e o servidor transcreve com Whisper local (`api/transcricao.py`, português, sem chave). O modelo `small` (~460 MB) é baixado na primeira gravação; para algo mais leve use `WHISPER_MODELO=base`. No celular, usa o reconhecimento de voz do próprio aparelho.
