@@ -14,3 +14,6 @@ showWidgetBorder = true
 
 [theme.sidebar]
 backgroundColor = "#F3F1EA"
+
+[client]
+toolbarMode = "minimal"

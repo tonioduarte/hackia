@@ -1,6 +1,6 @@
-# Quem Assume?
+# cuidAI
 
-Quem cuida de todos raramente pede ajuda. O Quem Assume? mostra o peso da semana de quem cuida de filhos e pais idosos, transforma esse peso em pedidos de ajuda concretos e entrega a quem aceitar um guia testado antes, para que nada se perca na passagem.
+Quem cuida de todos raramente pede ajuda. O cuidAI mostra o peso da semana de quem cuida de filhos e pais idosos, transforma esse peso em pedidos de ajuda concretos e entrega a quem aceitar um guia testado antes, para que nada se perca na passagem.
 
 Projeto do Hack IA Brasil, eixo Saúde.
 
