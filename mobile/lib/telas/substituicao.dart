@@ -342,7 +342,8 @@ class _NovaSubstituicaoState extends State<NovaSubstituicao> {
   }
 }
 
-/// Prévia do WhatsApp: o guia e as perguntas de quem assume, respondidas só com o cadastro.
+/// Prévia do WhatsApp: o guia é testado antes (quem assume pergunta o que falta) e o envio
+/// só libera sem pergunta aberta e sem tarefa com criança não autorizada (regras na API).
 class GuiaTela extends StatefulWidget {
   const GuiaTela(this.sub, {super.key});
   final Map<String, dynamic> sub;
@@ -356,26 +357,71 @@ class _GuiaTelaState extends State<GuiaTela> {
   final _campo = TextEditingController();
   final _rolagem = ScrollController();
   String? _link;
-  bool _digitando = true;
+  bool _digitando = true, _conversou = false;
+  List<String> _impedimentos = [];
 
   String get _nome => primeiro(widget.sub['contato_nome'] as String);
+
+  List<Map> get _lacunas => ((widget.sub['lacunas'] as List?) ?? []).cast<Map>();
+
+  int? get _aberta {
+    for (final (i, l) in _lacunas.indexed) {
+      if (((l['resposta'] as String?) ?? '').trim().isEmpty) return i;
+    }
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
-    Api.guia(widget.sub)
-        .then((g) {
-          _link = g['whatsapp'] as String;
-          _receber(g['texto'] as String);
-        })
-        .catchError((_) => _receber(Api.offline));
+    _testar();
   }
 
-  void _receber(String t) {
+  Future<void> _testar() async {
+    try {
+      final g = await Api.guia(widget.sub);
+      _receber(g['texto'] as String);
+      setState(() => _digitando = true);
+      final r = await Api.testarGuia(widget.sub);
+      _aplicar(r);
+      final i = _aberta;
+      if (i == null) return _fim(r);
+      final n = _lacunas.length - i;
+      _receber(
+        'Antes de enviar, $_nome leu o guia e travaria em $n ${n == 1 ? 'ponto' : 'pontos'}. '
+        'Responda abaixo; o envio só libera quando não sobrar pergunta.',
+      );
+      _receber(_lacunas[i]['pergunta'] as String, guia: false);
+    } catch (_) {
+      _receber(Api.offline);
+    }
+  }
+
+  void _aplicar(Map<String, dynamic> r) {
+    widget.sub
+      ..clear()
+      ..addAll((r['sub'] as Map).cast<String, dynamic>());
+    _impedimentos = List<String>.from((r['impedimentos'] as List?) ?? const []);
+    estado.salvar();
+  }
+
+  void _fim(Map<String, dynamic> r) {
+    if (r['pronto'] == true) {
+      _link = r['whatsapp'] as String?;
+      _receber('Guia testado: nenhuma pergunta aberta. Pode enviar para $_nome.');
+    } else {
+      _receber(
+        'Guia testado, mas o envio segue travado. Pelas regras, $_nome não pode assumir:\n'
+        '${_impedimentos.map((x) => '• $x').join('\n')}',
+      );
+    }
+  }
+
+  void _receber(String t, {bool guia = true}) {
     if (!mounted) return;
     setState(() {
       _digitando = false;
-      _msgs.add((true, t));
+      _msgs.add((guia, t));
     });
     _descer();
   }
@@ -393,6 +439,24 @@ class _GuiaTelaState extends State<GuiaTela> {
   Future<void> _perguntar(String q) async {
     if (q.trim().isEmpty || _digitando) return;
     _campo.clear();
+    final i = _aberta;
+    if (i != null) {
+      setState(() {
+        _msgs.add((true, q.trim()));
+        _digitando = true;
+      });
+      _descer();
+      try {
+        final r = await Api.responderLacuna(widget.sub, i, q.trim());
+        _aplicar(r);
+        final j = _aberta;
+        j == null ? _fim(r) : _receber(_lacunas[j]['pergunta'] as String, guia: false);
+      } catch (_) {
+        _receber(Api.offline);
+      }
+      return;
+    }
+    _conversou = true;
     setState(() {
       _msgs.add((false, q.trim()));
       _digitando = true;
@@ -500,17 +564,38 @@ class _GuiaTelaState extends State<GuiaTela> {
             color: Cor.mentaClara,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Text(
-              'Pergunte como se fosse $_nome. As respostas vêm só do seu cadastro; o que não estiver lá vai para você.',
+              _aberta != null
+                  ? 'Teste do guia: responda o que $_nome perguntou. Sem resposta, o envio fica travado.'
+                  : 'Pergunte como se fosse $_nome. As respostas vêm só do seu cadastro; o que não estiver lá vai para você.',
               style: sans(12.5, cor: Cor.floresta, altura: 1.4),
             ),
           ),
+          if (_impedimentos.isNotEmpty)
+            Container(
+              key: const Key('travado'),
+              width: double.infinity,
+              color: const Color(0xFFFDECEA),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.block, color: Color(0xFFB3261E), size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Envio travado: ${_impedimentos.join('; ')}',
+                      style: sans(12.5, cor: const Color(0xFFB3261E), altura: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: ListView(
               controller: _rolagem,
               padding: const EdgeInsets.all(14),
               children: [
                 for (final (guia, t) in _msgs) _balao(guia, t),
-                if (_msgs.length == 1 && _link != null)
+                if (_link != null && !_conversou && !_digitando)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Entrada(
@@ -533,7 +618,7 @@ class _GuiaTelaState extends State<GuiaTela> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               children: [
-                for (final s in sugestoes)
+                for (final s in _aberta != null ? const ['Não se aplica'] : sugestoes)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: ActionChip(
@@ -559,7 +644,7 @@ class _GuiaTelaState extends State<GuiaTela> {
                       onSubmitted: _perguntar,
                       textInputAction: TextInputAction.send,
                       decoration: InputDecoration(
-                        hintText: 'Mensagem',
+                        hintText: _aberta != null ? 'Responda a $_nome' : 'Mensagem',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(99),
                           borderSide: BorderSide.none,
