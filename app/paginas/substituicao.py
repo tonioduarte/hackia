@@ -3,7 +3,11 @@ from html import escape
 
 import streamlit as st
 
-from app import ui
+import ia
+from logica import guia_pronto, tarefa_com_crianca
+
+from app import ponte, ui
+from app.agenda import minutos
 from app.estado import DIAS, DIAS_NOME, db, novo_id
 from app.guia import formatar_tel, link_whatsapp, mensagem_convite, responder, texto_guia
 
@@ -57,6 +61,60 @@ def _nova(dados: dict) -> None:
             st.rerun()
 
 
+def _quem_pode(dados: dict, sub: dict) -> None:
+    """Avisa, pelas regras, as tarefas do período que essa pessoa não pode assumir."""
+    pids = {p["nome"] for p in dados["pessoas"] if p["id"] in sub["pessoas"]}
+    bloqueadas = []
+    for t in ponte.tarefas(dados):
+        if t.dia != sub["dia"] or t.pessoa_cuidada not in pids or not t.inicio:
+            continue
+        if not (minutos(sub["inicio"]) <= minutos(t.inicio) < minutos(sub["fim"])):
+            continue
+        if sub["contato_id"] not in [p.id for p in ponte.aptas(dados, t)]:
+            motivo = "não tem autorização (criança)" if tarefa_com_crianca(t) else "não está livre nesse horário"
+            bloqueadas.append(f"{t.inicio} {t.titulo} ({t.pessoa_cuidada}): {motivo}")
+    if bloqueadas:
+        st.warning(f"Pelas regras, {sub['contato_nome'].split()[0]} não pode assumir:\n\n"
+                   + "\n".join(f"- {b}" for b in bloqueadas), icon=":material/block:")
+
+
+def _substituto_simulado(dados: dict, sub: dict) -> bool:
+    """O diferencial: a IA lê só o guia, como quem vai cobrir, e aponta o que travaria.
+
+    Devolve True quando o guia já foi testado e não tem pergunta aberta (logica.guia_pronto).
+    """
+    with st.container(border=True, key=f"card-menta_sub_{sub['id']}"):
+        ui.rotulo("", "Substituto simulado")
+        st.caption(f"A IA lê só o guia, como {sub['contato_nome'].split()[0]} leria, e pergunta o que travaria.")
+        if st.button("Testar o guia" if sub.get("lacunas") is None else "Testar de novo",
+                     key=f"testar_{sub['id']}", type="primary" if sub.get("lacunas") is None else "secondary",
+                     icon=":material/search:"):
+            guia = ponte.guia_da_substituicao(sub, texto_guia(dados, sub))
+            respondidas = [lac for lac in sub.get("lacunas") or [] if lac.get("resposta", "").strip()]
+            novas = [{"pergunta": lac.pergunta, "resposta": ""} for lac in ia.substituto_simulado(guia)
+                     if lac.pergunta not in {r["pergunta"] for r in respondidas}]
+            sub["lacunas"] = respondidas + novas
+            st.rerun()
+        if sub.get("lacunas") is None:
+            st.html('<p class="qa-apoio">Envio travado até o guia ser testado.</p>')
+            return False
+        for i, lac in enumerate(sub["lacunas"]):
+            if lac.get("resposta", "").strip():
+                st.html(f'<p class="qa-apoio">✓ <b>{escape(lac["pergunta"])}</b> {escape(lac["resposta"])}</p>')
+                continue
+            resp = st.text_input(f"“{lac['pergunta']}”", key=f"lac_{sub['id']}_{i}", placeholder="Sua resposta")
+            if resp:
+                lac["resposta"] = resp
+                st.rerun()
+        guia = ponte.guia_da_substituicao(sub, texto_guia(dados, sub))
+        abertas = sum(lac.aberta for lac in guia.lacunas)
+        if guia_pronto(guia):
+            ui.aviso_ok("Guia testado.", "Nenhuma pergunta aberta. Pode enviar.")
+            return True
+        st.html(f'<p class="qa-apoio">Envio travado: {abertas} pergunta(s) aberta(s).</p>')
+        return False
+
+
 def _whatsapp(dados: dict, sub: dict) -> None:
     primeiro = sub["contato_nome"].split()[0]
     msgs = [f'<div class="qa-bal bot">{escape(texto_guia(dados, sub))}</div>']
@@ -97,11 +155,16 @@ def pagina() -> None:
                            format_func=lambda i: (lambda s: f"{s['contato_nome']} · {DIAS_NOME[s['dia']]} "
                                                             f"{s['inicio']}–{s['fim']}")(next(x for x in subs if x["id"] == i)))
         sub = next(s for s in subs if s["id"] == sid)
-        ui.aviso_ok("Guia pronto.", f"{sub['contato_nome']} recebe agenda, remédios, alergias e cuidados.")
+        _quem_pode(dados, sub)
+        pronto = _substituto_simulado(dados, sub)
         st.write("")
         c1, c2 = st.columns(2)
-        c1.link_button("Enviar pelo WhatsApp", link_whatsapp(sub["telefone"], mensagem_convite(dados, sub)),
-                       type="primary", width="stretch", icon=":material/send:")
+        if pronto:
+            c1.link_button("Enviar pelo WhatsApp", link_whatsapp(sub["telefone"], mensagem_convite(dados, sub)),
+                           type="primary", width="stretch", icon=":material/send:")
+        else:
+            c1.button("Enviar pelo WhatsApp", disabled=True, width="stretch", icon=":material/lock:",
+                      key=f"travado_{sub['id']}", help="Teste o guia e responda as perguntas abertas antes de enviar.")
         c2.download_button("Baixar guia (.txt)", texto_guia(dados, sub), file_name=f"guia_{sub['id']}.txt",
                            width="stretch", icon=":material/download:")
         ui.rotulo("03", "Prévia: o que chega no WhatsApp")
