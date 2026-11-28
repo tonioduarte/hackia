@@ -35,6 +35,8 @@ Regras:
   Não deduza disponibilidade: isso é decidido pelas regras do app.
 - `informacoes`: detalhes práticos ditos no relato (jejum, valor, documento).
   Não acrescente conhecimento médico.
+- Escreva títulos, informações e perguntas em português correto, COM acentos
+  ("remédio", "pressão", "José"). Só o `id` fica sem acento.
 - Não comente nem aconselhe; só extraia."""
 
 # conduzir_checkin: respostas às 4 perguntas -> UMA tarefa da lista para delegar.
