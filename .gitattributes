@@ -1,0 +1,2 @@
+# Scripts de shell sempre com final de linha LF, mesmo vindos do Windows
+*.sh text eol=lf
