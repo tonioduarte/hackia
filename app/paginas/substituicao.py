@@ -33,6 +33,9 @@ def _contatos(dados: dict) -> None:
 
 def _nova(dados: dict) -> None:
     ui.rotulo("02", "Combinar uma substituição")
+    if not dados["contatos"] or not dados["pessoas"]:
+        st.info("Cadastre pelo menos uma pessoa cuidada e um contato para combinar uma substituição.")
+        return
     with st.container(border=True, key="card_nova_sub"), st.form("nova_sub", border=False):
         cid = st.selectbox("Quem vai assumir", [c["id"] for c in dados["contatos"]],
                            format_func=lambda i: next(c["nome"] for c in dados["contatos"] if c["id"] == i))
@@ -40,7 +43,7 @@ def _nova(dados: dict) -> None:
         dia = c1.selectbox("Dia", DIAS, index=3, format_func=DIAS_NOME.get)
         ini = c2.time_input("De", value=time(7), step=1800)
         fim = c3.time_input("Até", value=time(12), step=1800)
-        pessoas = st.multiselect("Cuidar de", [p["id"] for p in dados["pessoas"]], default=["jose", "rafael"],
+        pessoas = st.multiselect("Cuidar de", [p["id"] for p in dados["pessoas"]], default=[p["id"] for p in dados["pessoas"]][:2],
                                  format_func=lambda i: next(p["nome"] for p in dados["pessoas"] if p["id"] == i))
         obs = st.text_input("Recado extra (opcional)", placeholder="Ex.: a chave reserva está com a vizinha")
         if st.form_submit_button("Gerar guia", type="primary") and pessoas:

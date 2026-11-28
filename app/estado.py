@@ -126,7 +126,13 @@ def db() -> dict:
 
 
 def resetar() -> None:
+    """Volta aos dados de exemplo, mantendo a pessoa logada."""
+    usuario = st.session_state.get("usuario")
     st.session_state.clear()
+    st.session_state.db = copy.deepcopy(DEMO)
+    if usuario:
+        st.session_state.usuario = usuario
+        st.session_state.db["cuidadora"]["nome"] = usuario["nome"]
 
 
 def pessoa(dados: dict, pid: str) -> dict | None:

@@ -81,3 +81,12 @@ h1, h2, h3 { letter-spacing: .2px; }
 [class*="st-key-nome_"] button p { font-family:'Cormorant Garamond',Georgia,serif; font-size:1.6rem; font-weight:600; color:var(--ink); }
 [class*="st-key-nome_"] button:hover p { color:var(--forest); text-decoration:underline; text-underline-offset:4px; }
 [class*="st-key-nome_"] button span[data-testid="stIconMaterial"] { color:var(--muted); font-size:1rem; }
+.qa-marca { font-family:'Cormorant Garamond',Georgia,serif; font-size:1.8rem; font-weight:600; color:var(--forest); margin-bottom:1.2rem; }
+.qa-hero { font-family:'Cormorant Garamond',Georgia,serif; font-size:3.4rem; line-height:1.05; font-weight:600; color:var(--ink); margin:.4rem 0 1rem; }
+.qa-hero-sub { font-size:1.1rem; color:#4a524c; line-height:1.6; max-width:640px; }
+.qa-passos { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:1.4rem; max-width:640px; }
+.qa-passos div { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+.qa-passos b { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--mint); color:var(--forest); font-weight:600; flex:none; }
+.qa-rec b { display:block; font-family:'Cormorant Garamond',Georgia,serif; font-size:1.35rem; font-weight:600; margin-bottom:4px; }
+.qa-rec span { color:var(--muted); font-size:.92rem; line-height:1.5; }
+.qa-dif { font-size:1.1rem; line-height:1.6; margin:0; }

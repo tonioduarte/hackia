@@ -32,7 +32,7 @@ def _ficha(p: dict) -> None:
         with st.container(border=True, key=f"card-menta_cuid_{p['id']}"):
             ui.rotulo("03", "O que quem substitui precisa saber")
             st.html("".join(f'<div class="qa-linha"><div class="t"><b style="font-weight:500">{escape(x)}</b></div></div>'
-                            for x in p["cuidados"]))
+                            for x in p["cuidados"]) or '<p class="qa-apoio">Nada cadastrado ainda. Use "Editar ficha".</p>')
         with st.container(border=True, key=f"card_cont_{p['id']}"):
             ui.rotulo("04", "Contatos de saúde")
             for c in p["contatos"]:

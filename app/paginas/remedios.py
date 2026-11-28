@@ -35,17 +35,20 @@ def pagina() -> None:
                       "Como": r["como"], "Estoque (dias)": r["estoque_dias"]} for r in p["remedios"]],
                     hide_index=True, width="stretch")
         with st.expander("Cadastrar remédio"):
-            with st.form("novo_rem", border=False, clear_on_submit=True):
-                pid = st.selectbox("Para quem", [p["id"] for p in dados["pessoas"]],
-                                   format_func=lambda i: next(p["nome"] for p in dados["pessoas"] if p["id"] == i))
-                c1, c2 = st.columns(2)
-                nome = c1.text_input("Nome e dosagem", placeholder="Ex.: Insulina NPH 10 UI")
-                dose = c2.text_input("Quanto", placeholder="Ex.: 1 comprimido")
-                hs = st.text_input("Horários (HH:MM, separados por vírgula)", placeholder="08:00, 20:00")
-                como = st.text_input("Como tomar (como está na receita)")
-                est = st.number_input("Estoque para quantos dias", 0, 365, 30)
-                if st.form_submit_button("Salvar", type="primary") and nome:
-                    p = next(x for x in dados["pessoas"] if x["id"] == pid)
-                    p["remedios"].append({"nome": nome, "dose": dose, "como": como, "estoque_dias": int(est),
-                                          "horarios": [h.strip() for h in hs.split(",") if h.strip()]})
-                    st.rerun()
+            if not dados["pessoas"]:
+                st.info("Cadastre uma pessoa primeiro.")
+            else:
+                with st.form("novo_rem", border=False, clear_on_submit=True):
+                    pid = st.selectbox("Para quem", [p["id"] for p in dados["pessoas"]],
+                                       format_func=lambda i: next(p["nome"] for p in dados["pessoas"] if p["id"] == i))
+                    c1, c2 = st.columns(2)
+                    nome = c1.text_input("Nome e dosagem", placeholder="Ex.: Insulina NPH 10 UI")
+                    dose = c2.text_input("Quanto", placeholder="Ex.: 1 comprimido")
+                    hs = st.text_input("Horários (HH:MM, separados por vírgula)", placeholder="08:00, 20:00")
+                    como = st.text_input("Como tomar (como está na receita)")
+                    est = st.number_input("Estoque para quantos dias", 0, 365, 30)
+                    if st.form_submit_button("Salvar", type="primary") and nome:
+                        p = next(x for x in dados["pessoas"] if x["id"] == pid)
+                        p["remedios"].append({"nome": nome, "dose": dose, "como": como, "estoque_dias": int(est),
+                                              "horarios": [h.strip() for h in hs.split(",") if h.strip()]})
+                        st.rerun()

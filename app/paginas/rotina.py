@@ -73,7 +73,8 @@ def _entrada() -> None:
             st.caption(f"Origem: “{t.origem}”")
         for q in prop["perguntas"]:
             st.html(f'<div class="qa-chip menta">Pergunta da IA: {escape(q)}</div>')
-        if st.button("Adicionar à rotina", type="primary", disabled=not escolhidas):
+        if st.button("Adicionar à rotina", type="primary", disabled=not escolhidas or not dados["pessoas"],
+                     help=None if dados["pessoas"] else "Cadastre uma pessoa primeiro"):
             for t in escolhidas:
                 if not t.inicio or not t.dia:
                     continue
@@ -89,6 +90,9 @@ def _entrada() -> None:
 
 def _manual() -> None:
     dados = db()
+    if not dados["pessoas"]:
+        st.info("Cadastre uma pessoa em Pessoas cuidadas para montar a rotina.")
+        return
     with st.expander("Adicionar item manualmente"):
         with st.form("novo_item", border=False, clear_on_submit=True):
             c1, c2 = st.columns([2, 1])
