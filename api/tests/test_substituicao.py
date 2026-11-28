@@ -39,3 +39,11 @@ def test_previa_responde_com_o_que_foi_preenchido_nas_lacunas():
            "inicio": "07:00", "fim": "12:00", "pessoas": ["jose"],
            "lacunas": [{"pergunta": "Qual laboratório?", "resposta": "Lab Vida, Rua das Flores 120"}]}
     assert "Rua das Flores" in guia.responder(DEMO, sub, "Onde fica o laboratório?")
+
+
+def test_lacuna_respondida_nao_esconde_o_cadastro():
+    from app import guia
+    sub = {"id": "s1", "contato_id": "ana", "contato_nome": "Ana", "telefone": "", "dia": "qui",
+           "inicio": "11:00", "fim": "13:00", "pessoas": ["leo"],
+           "lacunas": [{"pergunta": "A escola já sabe que sou eu quem vai buscar?", "resposta": "Sim, leve RG"}]}
+    assert "leve RG" not in guia.responder(DEMO, sub, "Qual o telefone da escola?")
