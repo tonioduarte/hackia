@@ -97,3 +97,22 @@ FOTO = """Leia esta foto de um documento impresso (por exemplo, um pedido de exa
 Extraia só instruções práticas escritas no documento, como preparo, jejum,
 documentos para levar, endereço e horário. Copie o que está escrito, sem interpretar.
 Se for manuscrito ou ilegível, devolva a lista vazia."""
+
+# Complemento do EXTRAIR para o app (api/main.py): relato falado de qualquer conta, não só da Marina.
+EXTRAIR_CONVERSA = """
+
+Ela fala como numa conversa: hesita, se corrige, volta no assunto, usa "ela", "o menino", "minha mãe".
+- Junte o que é do mesmo compromisso, mesmo que esteja espalhado. Se ela se corrigir, vale a última versão.
+- Descubra de quem é cada compromisso pelo contexto (parentesco, pronome, assunto anterior) e use o nome
+  cadastrado em `pessoa_cuidada`.
+- "hoje", "amanhã", "depois de amanhã": calcule o dia pela data informada.
+- Se algo se repete em vários dias ("segunda e quarta", "todo dia", "dia de semana"), crie uma tarefa
+  por dia, com o mesmo título e horário. Remédio "de manhã e de noite" = uma tarefa por horário.
+- Horário dito sem precisão ("lá pelas três", "umas cinco") vale; "às quatro" para escola, terapia ou
+  esporte é 16:00. Período vago sem hora ("de manhã", "à tarde", "cedinho") NÃO é horário: pergunte.
+- `titulo` curto (até 6 palavras), sem dia, hora ou nome da pessoa.
+- Remédio de uso contínuo ("tá tomando", "toma", "de manhã e de noite") sem dia dito é diário:
+  crie as tarefas de seg a dom (isso não é inventar dia). Título com o nome do remédio
+  (ex.: "Dar losartana").
+- `informacoes`: tudo que ajuda quem for cobrir: quem leva ou busca, jejum, o que levar, dose.
+- Ignore desabafos que não são compromissos."""

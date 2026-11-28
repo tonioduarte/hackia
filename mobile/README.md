@@ -22,7 +22,9 @@ Dados fictícios; não substitui orientação médica.
 
 No navegador, o app grava o áudio e o servidor transcreve com Whisper local (`api/transcricao.py`, português, sem chave). O modelo `small` (~460 MB) é baixado na primeira gravação; para algo mais leve use `WHISPER_MODELO=base`. No celular, usa o reconhecimento de voz do próprio aparelho.
 
-## IA gratuita para organizar o relato
+## IA para organizar o relato
+
+Com `GEMINI_API_KEY` no ambiente da API (gratuita em https://aistudio.google.com/apikey), o Gemini entende o relato falado do jeito que vier: correções, "minha mãe", "ela", "amanhã". Nunca coloque a chave no código.
 
 Sem chave do Gemini/Anthropic, o servidor usa o leitor (`api/leitor.py`) para achar dia, horário e pessoa, e uma IA local gratuita ([Ollama](https://ollama.com)) para escrever título e detalhes:
 

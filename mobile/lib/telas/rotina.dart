@@ -376,7 +376,8 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
   final _texto = TextEditingController(
     text: !estado.demo
         ? ''
-        : 'Meu pai tem exame de sangue quinta às oito, em jejum. O Léo sai meio-dia, minha irmã Ana às vezes busca.',
+        : 'Olha, o Rafa tem fisioterapia, acho que terça… não, quarta mesmo, umas dez da manhã. '
+            'E o menino tem dentista sexta às três da tarde, tem que levar a carteirinha.',
   );
   final _voz = SpeechToText();
   late final _pulso = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
@@ -483,7 +484,7 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
       if (r['fonte'] == 'leitor' && mounted) {
         aviso(
           context,
-          'IA indisponível agora: usei o leitor simples (dia, horário e nome). Confira antes de adicionar.',
+          'IA indisponível agora: usei o leitor simples. Confira antes de adicionar.',
         );
       }
       if (_itens.isEmpty && _perguntas.isEmpty && mounted) {

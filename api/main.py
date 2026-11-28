@@ -1,7 +1,8 @@
 """API do app cuidAI (Flutter). Sem banco: o app manda os dados da cuidadora a cada chamada.
 
 Reaproveita as regras de logica/, a IA de ia/ e o guia de app/. Rodar com:
-    IA_FAKE=1 uvicorn api.main:app --host 0.0.0.0 --port 8000
+    GEMINI_API_KEY=... uvicorn api.main:app --host 0.0.0.0 --port 8000
+Sem chave (ou com IA_FAKE=1), o relato é organizado pelo leitor + IA local gratuita (api/llm_local.py).
 
 Rotas em /api; se existir mobile/build/web, o app web abre em /.
 """
@@ -22,7 +23,9 @@ from app.estado import DEMO, DIAS
 from app.ficha import markdown as ficha_markdown
 from contratos import para_dict
 from api import leitor, llm_local, transcricao
-from ia import extrair_tarefas, funcoes as ia_funcoes, modo_falso
+from datetime import datetime, timedelta, timezone
+
+from ia import funcoes as ia_funcoes, modo_falso, prompts, schemas
 
 app = FastAPI(title="cuidAI API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -98,39 +101,73 @@ async def transcrever(audio: UploadFile = File(...)) -> dict:
         raise HTTPException(503, str(e)) from e
 
 
+def _palavras(titulo: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", guia._norm(titulo)) if len(w) > 3}
+
+
+NOMES_DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+
+
+def _extrair_ia(dados: dict, relato: str) -> tuple[list[dict], list[str]]:
+    """Relato falado -> itens, com a IA (Gemini). A IA interpreta; o código confere pessoa, dia e horário."""
+    hoje = datetime.now(timezone(timedelta(hours=-3)))
+    pessoas = "\n".join(f"- {p['nome']} ({p.get('relacao') or 'sem relação'}"
+                        f"{', ' + str(p['idade']) + ' anos' if p.get('idade') else ''})" for p in dados["pessoas"])
+    entrada = (f"Hoje é {NOMES_DIAS[hoje.weekday()]} ({DIAS[hoje.weekday()]}), {hoje:%d/%m/%Y}.\n"
+               f"Cuidadora: {dados['cuidadora'].get('nome', '')}\nPessoas cuidadas:\n{pessoas}\n\n"
+               f"Relato de hoje:\n{relato}")
+    r = ia_funcoes._chamar(prompts.EXTRAIR + prompts.EXTRAIR_CONVERSA, entrada, schemas.ExtracaoIA)
+    ja_tem = {(it["pessoa"], d, it["inicio"]): _palavras(it["titulo"])
+              for it in dados.get("rotina", []) for d in it.get("dias", [])}
+    cuidadora = guia._norm(dados["cuidadora"].get("nome", "") or "-").split()[0]
+    perguntas, itens = list(r.perguntas), {}
+    for t in r.tarefas:
+        if guia._norm(t.pessoa_cuidada).split()[:1] == [cuidadora]:
+            continue  # compromisso da própria cuidadora: já está no perfil
+        pid = _id_pessoa(dados, t.pessoa_cuidada)
+        if not pid:
+            perguntas.append(f'De quem é "{t.titulo}"? Cadastre a pessoa ou cite o nome.')
+            continue
+        if t.dia not in DIAS or not t.inicio or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t.inicio):
+            if not r.perguntas:
+                perguntas.append(f'Qual o dia e o horário de "{t.titulo}"?')
+            continue
+        if ja_tem.get((pid, t.dia, t.inicio), set()) & _palavras(t.titulo):
+            perguntas.append(f'"{t.titulo}" já está na sua rotina.')
+            continue
+        chave = (pid, guia._norm(t.titulo), t.inicio)
+        if chave in itens:
+            itens[chave]["dias"].append(t.dia)
+            continue
+        itens[chave] = {"id": f"ia_{len(itens)}", "pessoa": pid, "titulo": t.titulo, "dias": [t.dia],
+                        "inicio": t.inicio, "fim": hhmm(minutos(t.inicio) + max(t.duracao_min or 60, 15)),
+                        "detalhes": "; ".join(t.informacoes), "origem": t.origem}
+    for it in itens.values():
+        it["dias"] = [d for d in DIAS if d in it["dias"]]
+    return list(itens.values()), list(dict.fromkeys(perguntas))
+
+
 @api.post("/extrair")
 def extrair(req: Relato) -> dict:
-    """Relato -> itens de rotina. Usa a IA; sem IA (modo falso, sem chave ou falha), o leitor simples."""
-    demo = {p["id"] for p in req.dados["pessoas"]} == {p["id"] for p in DEMO["pessoas"]}
-    avisos = len(ia_funcoes.avisos)
-    ex = None if modo_falso() else extrair_tarefas(_contexto(req.dados) + req.relato)
-    if ex is None or (len(ia_funcoes.avisos) > avisos and not demo):
-        itens, perguntas = leitor.ler(req.relato, req.dados["pessoas"])
-        for it in itens:
-            it["fim"] = hhmm(minutos(it["inicio"]) + 60)
-        fonte = "leitor"
-        if itens and llm_local.disponivel():
-            try:
-                itens, fonte = llm_local.refinar(itens), "ia_local"
-            except (OSError, ValueError, KeyError):
-                pass
-        return {"itens": itens, "perguntas": perguntas, "fonte": fonte}
-    itens = []
-    for t in ex.tarefas:
-        pid = _id_pessoa(req.dados, t.pessoa_cuidada)
-        if not pid or t.dia not in DIAS or not t.inicio or not re.fullmatch(r"\d\d:\d\d", t.inicio):
-            continue
-        itens.append({
-            "id": t.id,
-            "pessoa": pid,
-            "titulo": t.titulo,
-            "dias": [t.dia],
-            "inicio": t.inicio,
-            "fim": hhmm(minutos(t.inicio) + max(t.duracao_min, 15)),
-            "detalhes": "; ".join(t.informacoes),
-            "origem": t.origem,
-        })
-    return {"itens": itens, "perguntas": ex.perguntas, "fonte": "ia"}
+    """Relato -> itens de rotina. Usa a IA (Gemini); sem chave ou se falhar, o leitor + IA local gratuita."""
+    if not req.dados["pessoas"]:
+        return {"itens": [], "perguntas": ["Cadastre na aba Pessoas quem você cuida primeiro."], "fonte": "leitor"}
+    if not modo_falso():
+        try:
+            itens, perguntas = _extrair_ia(req.dados, req.relato)
+            return {"itens": itens, "perguntas": perguntas, "fonte": "ia"}
+        except Exception as erro:  # sem chave, cota, rede: segue sem IA na nuvem
+            ia_funcoes.avisos.append(f"extrair (app): {type(erro).__name__}; usando o leitor")
+    itens, perguntas = leitor.ler(req.relato, req.dados["pessoas"])
+    for it in itens:
+        it["fim"] = hhmm(minutos(it["inicio"]) + 60)
+    fonte = "leitor"
+    if itens and llm_local.disponivel():
+        try:
+            itens, fonte = llm_local.refinar(itens), "ia_local"
+        except (OSError, ValueError, KeyError):
+            pass
+    return {"itens": itens, "perguntas": perguntas, "fonte": fonte}
 
 
 @api.post("/ics", response_class=PlainTextResponse)
