@@ -6,6 +6,7 @@ import '../tema.dart';
 import '../widgets.dart';
 import 'perfil.dart';
 import 'pessoas.dart';
+import 'whatsapp.dart';
 
 class Inicio extends StatefulWidget {
   const Inicio({super.key});
@@ -63,6 +64,38 @@ class _InicioState extends State<Inicio> {
               ),
               const SizedBox(height: 18),
               Entrada(ordem: i++, child: _CartaoCarga(_carga)),
+              if (estado.demo) ...[
+                const SizedBox(height: 12),
+                Entrada(
+                  ordem: i++,
+                  child: Cartao(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: Text('João está com o José', style: serif(23))),
+                            const Etiqueta('Ao vivo'),
+                          ],
+                        ),
+                        Text('Quinta · ele confirma cada tarefa pelo WhatsApp', style: sans(12.5, cor: Cor.suave)),
+                        const SizedBox(height: 12),
+                        const PainelEscala(compacto: true),
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () =>
+                                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WhatsappTela())),
+                            icon: const Icon(Icons.chat_outlined, size: 18),
+                            label: const Text('Abrir o WhatsApp do João'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               Entrada(
                 ordem: i++,

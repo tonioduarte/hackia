@@ -41,12 +41,51 @@ List<String> textos(dynamic lista) => [for (final x in (lista as List? ?? [])) x
 final estado = Estado();
 final abaAtual = ValueNotifier<int>(0);
 
+/// Escala da quinta que o João cobre na demonstração (WhatsApp simulado).
+/// Os detalhes são as respostas da Marina às lacunas do guia; nada aqui é orientação médica.
+const escalaJoao = [
+  {
+    'hora': '07:30',
+    'titulo': 'Buscar o José em casa',
+    'detalhe': 'A chave reserva fica com a vizinha do 12. Ele já sabe que você vem.',
+  },
+  {
+    'hora': '08:00',
+    'titulo': 'Levar o José ao exame de sangue',
+    'detalhe':
+        'Laboratório Vida, Rua das Flores, 120. Ele está em jejum desde a meia-noite (só água). '
+        'Leve o pedido médico e o cartão do SUS.',
+    'pergunta': 'Onde estão o pedido e o cartão?',
+    'resposta': 'Na gaveta da cozinha, a primeira de cima. A Marina deixou os dois juntos num envelope.',
+  },
+  {
+    'hora': '09:30',
+    'titulo': 'Dar o café da manhã ao José',
+    'detalhe': 'Só depois da coleta. Os remédios da manhã vêm logo depois do café, como está na ficha.',
+    'pergunta': 'Ele pode tomar dipirona se tiver dor?',
+    'resposta': 'Não. Na ficha, o José é alérgico a dipirona. Se ele sentir dor, ligue para a Marina antes de dar qualquer remédio.',
+  },
+  {
+    'hora': '12:00',
+    'titulo': 'Esquentar o almoço do José',
+    'detalhe': 'A marmita está na geladeira, já sem sal. Dois minutos no micro-ondas.',
+  },
+  {
+    'hora': '17:00',
+    'titulo': 'Fazer a caminhada curta com o José',
+    'detalhe': 'Com o andador, na rua de casa, uns 15 minutos.',
+  },
+];
+
 class Estado extends ChangeNotifier {
   Map<String, dynamic>? usuario;
   Map<String, dynamic> dados = {};
   Map<String, dynamic> _demo = {};
   late SharedPreferences _prefs;
   String apiUrl = '';
+
+  /// Andamento da escala do João (só na demonstração): pendente, feito ou nao.
+  List<String> escala = List.filled(escalaJoao.length, 'pendente');
 
   bool get demo => usuario?['demo'] == true;
   Map<String, dynamic> get cuidadora => dados['cuidadora'] as Map<String, dynamic>;
@@ -135,6 +174,7 @@ class Estado extends ChangeNotifier {
   void verDemo() {
     usuario = {'nome': 'Marina Souza', 'demo': true};
     dados = _copiaDemo();
+    escala = List.filled(escalaJoao.length, 'pendente');
     notifyListeners();
   }
 
@@ -142,6 +182,16 @@ class Estado extends ChangeNotifier {
     usuario = null;
     _prefs.remove('sessao');
     abaAtual.value = 0;
+    notifyListeners();
+  }
+
+  void marcarEscala(int i, String status) {
+    escala[i] = status;
+    notifyListeners();
+  }
+
+  void reiniciarEscala() {
+    escala = List.filled(escalaJoao.length, 'pendente');
     notifyListeners();
   }
 

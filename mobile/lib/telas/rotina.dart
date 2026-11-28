@@ -377,7 +377,7 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
     text: !estado.demo
         ? ''
         : 'Olha, o Rafa tem fisioterapia, acho que terça… não, quarta mesmo, umas dez da manhã. '
-            'E o menino tem dentista sexta às três da tarde, tem que levar a carteirinha.',
+              'E o menino tem dentista sexta às três da tarde, tem que levar a carteirinha.',
   );
   final _voz = SpeechToText();
   late final _pulso = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
@@ -482,10 +482,7 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
       _itens = (r['itens'] as List).cast<Map<String, dynamic>>();
       _perguntas = textos(r['perguntas']);
       if (r['fonte'] == 'leitor' && mounted) {
-        aviso(
-          context,
-          'IA indisponível agora: usei o leitor simples. Confira antes de adicionar.',
-        );
+        aviso(context, 'IA indisponível agora: usei o leitor simples. Confira antes de adicionar.');
       }
       if (_itens.isEmpty && _perguntas.isEmpty && mounted) {
         aviso(context, 'Não achei dia e horário no relato. Tente algo como "terça às 14h dentista da minha mãe".');

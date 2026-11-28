@@ -6,6 +6,7 @@ import '../estado.dart';
 import '../tema.dart';
 import '../widgets.dart';
 import 'rotina.dart';
+import 'whatsapp.dart';
 
 class SubstituicaoTela extends StatelessWidget {
   const SubstituicaoTela({super.key});
@@ -62,6 +63,29 @@ class SubstituicaoTela extends StatelessWidget {
           const Entrada(
             child: Titulo('Substituição', 'Quem assume quando você precisar sair recebe tudo no WhatsApp.'),
           ),
+          if (estado.demo)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Cartao(
+                cor: Cor.mentaClara,
+                borda: Cor.mentaClara,
+                padding: 14,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WhatsappTela())),
+                child: Row(
+                  children: [
+                    const Icon(Icons.chat_outlined, color: Cor.floresta),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Ver como o João recebe pelo WhatsApp',
+                        style: sans(14, cor: Cor.floresta, peso: FontWeight.w600),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: Cor.floresta),
+                  ],
+                ),
+              ),
+            ),
           const SizedBox(height: 18),
           Entrada(
             ordem: 1,
