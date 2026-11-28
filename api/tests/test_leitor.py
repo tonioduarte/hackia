@@ -25,3 +25,14 @@ def test_extrair_sem_ia_local_usa_leitor(monkeypatch):
     r = extrair(Relato(dados=dados, relato="Minha mãe tem dentista terça às 14h."))
     assert r["fonte"] == "leitor"
     assert [(i["pessoa"], i["dias"], i["inicio"]) for i in r["itens"]] == [("p1", ["ter"], "14:00")]
+
+
+def test_dia_dito_antes_vale_para_a_frase_seguinte():
+    from api.leitor import ler
+
+    itens, perguntas = ler(
+        "Quinta eu trabalho das sete às duas. Meu pai tem exame de sangue às oito, em jejum.",
+        [{"id": "jose", "nome": "José", "relacao": "Pai", "idade": 78}],
+    )
+    assert perguntas == []
+    assert [(i["pessoa"], i["dias"], i["inicio"]) for i in itens] == [("jose", ["qui"], "08:00")]

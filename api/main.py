@@ -119,12 +119,12 @@ def _extrair_ia(dados: dict, relato: str) -> tuple[list[dict], list[str]]:
     pessoas = "\n".join(f"- {p['nome']} ({p.get('relacao') or 'sem relação'}"
                         f"{', ' + str(p['idade']) + ' anos' if p.get('idade') else ''})" for p in dados["pessoas"])
     entrada = (f"Hoje é {NOMES_DIAS[hoje.weekday()]} ({DIAS[hoje.weekday()]}), {hoje:%d/%m/%Y}.\n"
-               f"Cuidadora: {dados['cuidadora'].get('nome', '')}\nPessoas cuidadas:\n{pessoas}\n\n"
+               f"Cuidadora: {(dados.get('cuidadora') or {}).get('nome', '')}\nPessoas cuidadas:\n{pessoas}\n\n"
                f"Relato de hoje:\n{relato}")
     r = ia_funcoes._chamar(prompts.EXTRAIR + prompts.EXTRAIR_CONVERSA, entrada, schemas.ExtracaoIA)
     ja_tem = {(it["pessoa"], d, it["inicio"]): _palavras(it["titulo"])
               for it in dados.get("rotina", []) for d in it.get("dias", [])}
-    cuidadora = guia._norm(dados["cuidadora"].get("nome", "") or "-").split()[0]
+    cuidadora = guia._norm((dados.get("cuidadora") or {}).get("nome", "") or "-").split()[0]
     perguntas, itens = list(r.perguntas), {}
     for t in r.tarefas:
         if guia._norm(t.pessoa_cuidada).split()[:1] == [cuidadora]:

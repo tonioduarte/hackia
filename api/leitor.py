@@ -82,12 +82,22 @@ def _titulo(frase: str) -> str:
     return (t[:1].upper() + t[1:])[:80] if t else frase[:80]
 
 
+def _da_cuidadora(frase: str) -> bool:
+    """"Eu trabalho das sete às duas" é da própria cuidadora, não tarefa de quem ela cuida."""
+    return bool(re.search(r"\beu (trabalho|estou|to|tô|saio|entro|tenho|vou)\b", _norm(frase)))
+
+
 def ler(relato: str, pessoas: list[dict]) -> tuple[list[dict], list[str]]:
-    itens, perguntas = [], []
+    itens, perguntas, dia_anterior = [], [], []
     frases = [f.strip() for f in re.split(r"[.;!?\n]+|\s+e depois\s+|\s+depois\s+", relato) if len(f.strip()) > 3]
     for k, frase in enumerate(frases):
         dias, inicio, p = _dias(frase), _hora(frase), _pessoa(frase, pessoas)
         if not (dias or inicio):
+            continue
+        # "Quinta eu trabalho... Meu pai tem exame às oito": o dia dito antes vale para a frase seguinte.
+        dias = dias or dia_anterior
+        dia_anterior = dias
+        if _da_cuidadora(frase):
             continue
         if not p:
             perguntas.append(f'De quem é "{frase}"? Cadastre a pessoa ou cite o nome dela.')
