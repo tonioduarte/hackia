@@ -90,7 +90,7 @@ def _quem_pode(dados: dict, sub: dict) -> bool:
     return sem_autorizacao
 
 
-def _substituto_simulado(dados: dict, sub: dict) -> bool:
+def _substituto_simulado(dados: dict, sub: dict, bloqueada: bool = False) -> bool:
     """O diferencial: a IA lê só o guia, como quem vai cobrir, e aponta o que travaria.
 
     Devolve True quando o guia já foi testado e não tem pergunta aberta (logica.guia_pronto).
@@ -121,7 +121,10 @@ def _substituto_simulado(dados: dict, sub: dict) -> bool:
         guia = ponte.guia_da_substituicao(sub, texto_guia(dados, sub))
         abertas = sum(lac.aberta for lac in guia.lacunas)
         if guia_pronto(guia):
-            ui.aviso_ok("Guia testado.", "Nenhuma pergunta aberta. Pode enviar.")
+            if bloqueada:
+                ui.aviso_ok("Guia testado.", "Nenhuma pergunta aberta, mas o envio segue travado pela autorização.")
+            else:
+                ui.aviso_ok("Guia testado.", "Nenhuma pergunta aberta. Pode enviar.")
             return True
         st.html(f'<p class="qa-apoio">Envio travado: {abertas} pergunta(s) aberta(s).</p>')
         return False
@@ -168,7 +171,7 @@ def pagina() -> None:
                                                             f"{s['inicio']}–{s['fim']}")(next(x for x in subs if x["id"] == i)))
         sub = next(s for s in subs if s["id"] == sid)
         bloqueada = _quem_pode(dados, sub)
-        pronto = _substituto_simulado(dados, sub) and not bloqueada
+        pronto = _substituto_simulado(dados, sub, bloqueada) and not bloqueada
         st.write("")
         c1, c2 = st.columns(2)
         if pronto:
