@@ -10,10 +10,12 @@ import 'rotina.dart';
 class SubstituicaoTela extends StatelessWidget {
   const SubstituicaoTela({super.key});
 
-  Future<void> _novoContato(BuildContext context) async {
-    final nome = TextEditingController(), rel = TextEditingController(), tel = TextEditingController();
-    final disp = TextEditingController();
-    await folha(context, 'Novo contato', [
+  Future<void> _contato(BuildContext context, [Map<String, dynamic>? atual]) async {
+    final nome = TextEditingController(text: atual?['nome'] as String?);
+    final rel = TextEditingController(text: atual?['relacao'] as String?);
+    final tel = TextEditingController(text: atual?['telefone'] as String?);
+    final disp = TextEditingController(text: atual?['disponibilidade'] as String?);
+    await folha(context, atual == null ? 'Novo contato' : 'Editar contato', [
       campo(nome, 'Nome'),
       campo(rel, 'Relação', dica: 'Irmã, vizinha, diarista…'),
       campo(tel, 'WhatsApp com DDD', teclado: TextInputType.phone),
@@ -24,10 +26,17 @@ class SubstituicaoTela extends StatelessWidget {
             if (nome.text.trim().isEmpty || tel.text.trim().isEmpty) return aviso(c, 'Informe nome e WhatsApp.');
             var numero = tel.text.replaceAll(RegExp(r'\D'), '');
             if (!numero.startsWith('55')) numero = '55$numero';
-            estado.contatos.add({
-              'id': estado.novoId('c', estado.contatos), 'nome': nome.text.trim(), 'relacao': rel.text.trim(),
-              'telefone': numero, 'disponibilidade': disp.text.trim(), 'janelas': <dynamic>[], 'autoriza': <dynamic>[],
-            });
+            final campos = {
+              'nome': nome.text.trim(), 'relacao': rel.text.trim(), 'telefone': numero,
+              'disponibilidade': disp.text.trim(),
+            };
+            if (atual != null) {
+              atual.addAll(campos);
+            } else {
+              estado.contatos.add({
+                'id': estado.novoId('c', estado.contatos), ...campos, 'janelas': <dynamic>[], 'autoriza': <dynamic>[],
+              });
+            }
             estado.salvar();
             Navigator.of(c).pop();
           },
@@ -108,6 +117,7 @@ class SubstituicaoTela extends StatelessWidget {
                   ordem: k + 3,
                   child: Cartao(
                     padding: 14,
+                    onTap: () => _contato(context, c),
                     child: Row(children: [
                       CircleAvatar(
                           backgroundColor: Cor.mentaClara,
@@ -119,12 +129,18 @@ class SubstituicaoTela extends StatelessWidget {
                           Text('${c['relacao']} · ${c['disponibilidade']}', style: sans(12.5, cor: Cor.suave)),
                         ]),
                       ),
+                      const Icon(Icons.edit_outlined, size: 18, color: Cor.suave),
                     ]),
                   ),
                 ),
               ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text('Os números do exemplo são falsos. Toque num contato e coloque um celular da equipe para testar o envio.',
+                  style: sans(12.5, cor: Cor.suave, altura: 1.4)),
+            ),
             OutlinedButton.icon(
-                onPressed: () => _novoContato(context),
+                onPressed: () => _contato(context),
                 icon: const Icon(Icons.person_add_alt),
                 label: const Text('Adicionar contato')),
             const Apoio(),
