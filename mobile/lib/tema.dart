@@ -17,7 +17,7 @@ class Cor {
 
 TextStyle serif(double tamanho,
         {Color cor = Cor.tinta, FontWeight peso = FontWeight.w600, bool italico = false}) =>
-    GoogleFonts.cormorantGaramond(
+    GoogleFonts.cormorant(
         fontSize: tamanho,
         color: cor,
         fontWeight: peso,

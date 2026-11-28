@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'estado.dart';
+import 'moldura.dart';
 import 'tema.dart';
 import 'telas/boas_vindas.dart';
 import 'telas/shell.dart';
@@ -19,6 +20,7 @@ class CuidAI extends StatelessWidget {
         title: 'cuidAI',
         debugShowCheckedModeBanner: false,
         theme: tema(),
+        builder: (_, child) => Moldura(child: child!),
         home: ListenableBuilder(
           listenable: estado,
           builder: (_, _) => AnimatedSwitcher(
