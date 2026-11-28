@@ -5,6 +5,7 @@ local da demo; a versão com Claude entra em ia/ e o envio real pelo WhatsApp
 Business Cloud API (webhook).
 """
 
+import os
 import re
 import unicodedata
 from urllib.parse import quote
@@ -58,7 +59,19 @@ def mensagem_convite(dados: dict, sub: dict) -> str:
 
 
 def link_whatsapp(telefone: str, texto: str) -> str:
+    """Link que abre o WhatsApp com a mensagem pronta; quem aperta enviar é a cuidadora.
+
+    Padrão: wa.me (funciona no celular e no computador, mas no computador pode
+    mostrar uma página "Continuar para o chat" antes).
+    Com WHATSAPP_WEB=1 no ambiente: abre direto no WhatsApp Web já logado no
+    navegador, sem a página intermediária. Use no notebook da demo:
+        WHATSAPP_WEB=1 streamlit run streamlit_app.py
+    """
     numero = re.sub(r"\D", "", telefone)
+    if len(numero) in (10, 11):  # só DDD + número (como pede o campo): falta o 55 do Brasil
+        numero = "55" + numero
+    if os.getenv("WHATSAPP_WEB") == "1":
+        return f"https://web.whatsapp.com/send?phone={numero}&text={quote(texto)}"
     return f"https://wa.me/{numero}?text={quote(texto)}"
 
 
