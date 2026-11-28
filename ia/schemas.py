@@ -67,3 +67,7 @@ class DuvidasIA(BaseModel):
 
 class FotoIA(BaseModel):
     informacoes: list[str]
+
+
+class TranscricaoIA(BaseModel):
+    texto: str

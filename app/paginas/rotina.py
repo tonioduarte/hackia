@@ -33,34 +33,51 @@ def _pessoa_por_nome(dados: dict, nome: str) -> str:
     return dados["pessoas"][0]["id"]
 
 
+def _transcrever() -> None:
+    """Callback do botão: áudio -> texto na caixa, para a cuidadora conferir antes de organizar."""
+    import ia
+
+    audio = st.session_state.get("gravacao")
+    if audio is None:
+        return
+    n = len(ia.avisos)
+    texto = ia.transcrever(audio.getvalue(), audio.type or "audio/wav")
+    if texto:
+        st.session_state.relato = texto
+        st.session_state.transcricao_erro = None
+    else:
+        motivo = ia.avisos[-1] if len(ia.avisos) > n else "Não deu para entender o áudio."
+        st.session_state.transcricao_erro = f"{motivo} Escreva o relato na caixa abaixo."
+
+
+def _usar_exemplo() -> None:
+    st.session_state.relato = RELATO_EXEMPLO
+    st.session_state.transcricao_erro = None
+
+
 def _entrada() -> None:
     dados = db()
     with st.container(border=True, key="card-menta_audio"):
         ui.rotulo("01", "Conte a rotina por áudio")
-        st.caption("Fale do seu jeito, como mandaria no WhatsApp. A IA transcreve e transforma em horários.")
-        audio = st.audio_input("Gravar áudio", label_visibility="collapsed")
-        texto = st.text_area("Ou escreva", key="relato", placeholder=RELATO_EXEMPLO, height=90)
-        if st.button("Transcrever e organizar", type="primary", width="stretch"):
-            if audio is not None:
-                # A API do Claude não recebe áudio: aqui entra um serviço de fala para texto.
-                st.session_state.transcricao = RELATO_EXEMPLO
-                st.session_state.transcricao_aviso = True
-            else:
-                st.session_state.transcricao = texto or RELATO_EXEMPLO
-                st.session_state.transcricao_aviso = False
+        st.caption("Fale do seu jeito, como mandaria no WhatsApp, em até uns 2 minutos. A IA transcreve, "
+                   "você confere o texto e só então ela transforma em horários.")
+        audio = st.audio_input("Gravar áudio", key="gravacao", label_visibility="collapsed")
+        st.button("Transcrever o áudio", on_click=_transcrever, disabled=audio is None, width="stretch",
+                  icon=":material/mic:")
+        st.caption("O áudio é enviado ao Gemini (Google) só para transcrever e não é guardado.")
+        if st.session_state.get("transcricao_erro"):
+            st.warning(st.session_state.transcricao_erro, icon=":material/mic_off:")
+        texto = st.text_area("Confira ou escreva o relato", key="relato", placeholder=RELATO_EXEMPLO, height=110)
+        if st.button("Organizar tarefas", type="primary", width="stretch", disabled=not texto.strip()):
+            st.session_state.transcricao = texto.strip()
             _organizar(st.session_state.transcricao)
-        if st.button("Usar relato de exemplo", width="stretch"):
-            st.session_state.transcricao, st.session_state.transcricao_aviso = RELATO_EXEMPLO, False
-            _organizar(RELATO_EXEMPLO)
+        st.button("Usar relato de exemplo", on_click=_usar_exemplo, width="stretch")
 
     prop = st.session_state.get("proposta")
     if not prop:
         return
     with st.container(border=True, key="card_proposta"):
         ui.rotulo("02", "O que a IA entendeu")
-        if st.session_state.get("transcricao_aviso"):
-            st.info("Demo: transcrição de exemplo. A transcrição real precisa de um serviço de fala para texto.",
-                    icon=":material/mic:")
         st.html(f'<p class="qa-sub"><i>“{escape(st.session_state.transcricao)}”</i></p>')
         if prop.get("erro"):
             st.error(f"A IA não respondeu: {prop['erro']}")

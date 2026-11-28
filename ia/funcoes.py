@@ -322,3 +322,42 @@ def ler_foto(imagem: bytes) -> list[str]:
         return {"informacoes": _chamar(prompts.FOTO, conteudo, schemas.FotoIA).informacoes}
 
     return _responder("ler_foto", real)["informacoes"]
+
+
+# Formatos que o Gemini aceita como áudio. O st.audio_input grava em WAV.
+TIPOS_DE_AUDIO = {"audio/wav", "audio/x-wav", "audio/mp3", "audio/mpeg", "audio/ogg", "audio/webm",
+                  "audio/aac", "audio/flac", "audio/m4a", "audio/mp4"}
+LIMITE_AUDIO_BYTES = 18 * 1024 * 1024  # o Gemini aceita até ~20 MB por pedido com o áudio junto
+
+
+def transcrever(audio: bytes, mime: str = "audio/wav") -> str:
+    """Áudio da cuidadora -> texto literal, para ela conferir antes de organizar.
+
+    Sempre usa o Gemini, porque a API do Claude não recebe áudio.
+    Diferente das outras funções, NÃO cai no relato falso quando a IA falha:
+    trocar a fala da pessoa por um texto de exemplo seria inventar o que ela
+    disse. Na falha, devolve "" e registra o motivo em `avisos`; a tela pede
+    para escrever. O relato falso só aparece com IA_FAKE=1.
+    """
+    if modo_falso():
+        return carregar_falso("transcrever")["texto"]
+    if not audio:
+        return ""
+    if mime not in TIPOS_DE_AUDIO:
+        avisos.append(f"Transcrição: formato de áudio não aceito ({mime}).")
+        return ""
+    if len(audio) > LIMITE_AUDIO_BYTES:
+        avisos.append("Transcrição: áudio longo demais. Grave até uns 2 minutos.")
+        return ""
+    try:
+        from ia import provedor_gemini
+
+        conteudo = [
+            {"type": "audio", "source": {"type": "base64", "media_type": mime,
+                                         "data": base64.standard_b64encode(audio).decode()}},
+            {"type": "text", "text": "Transcreva este áudio."},
+        ]
+        return provedor_gemini.chamar(prompts.TRANSCREVER, conteudo, schemas.TranscricaoIA).texto.strip()
+    except Exception as erro:  # sem chave, sem internet, limite do plano gratuito...
+        avisos.append(f"Transcrição indisponível ({type(erro).__name__}: {erro}).")
+        return ""

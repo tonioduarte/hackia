@@ -97,3 +97,12 @@ FOTO = """Leia esta foto de um documento impresso (por exemplo, um pedido de exa
 Extraia só instruções práticas escritas no documento, como preparo, jejum,
 documentos para levar, endereço e horário. Copie o que está escrito, sem interpretar.
 Se for manuscrito ou ilegível, devolva a lista vazia."""
+
+# transcrever: áudio da cuidadora contando a rotina -> texto LITERAL.
+# Literal de propósito: extrair_tarefas copia trechos deste texto em `origem`,
+# e a cuidadora confere e corrige o texto na tela antes de organizar.
+TRANSCREVER = """Transcreva este áudio em português do Brasil, palavra por palavra.
+Não resuma, não corrija a fala, não acrescente nada e não organize em tópicos.
+Escreva números e horários como foram falados ("às oito", "meio-dia").
+Marque trechos que não dá para entender como [inaudível].
+Se não houver fala, devolva o texto vazio."""

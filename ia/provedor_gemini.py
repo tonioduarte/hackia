@@ -45,14 +45,15 @@ def _cliente_api():
 
 def _converter(conteudo):
     """Texto passa direto. Lista de blocos no formato da Anthropic
-    (usado por ler_foto: imagem base64 + texto) vira partes do Gemini."""
+    (ler_foto: imagem base64 + texto; transcrever: áudio base64 + texto)
+    vira partes do Gemini."""
     if isinstance(conteudo, str):
         return conteudo
     from google.genai import types
 
     partes = []
     for bloco in conteudo:
-        if bloco["type"] == "image":
+        if bloco["type"] in ("image", "audio"):
             src = bloco["source"]
             partes.append(types.Part.from_bytes(data=base64.b64decode(src["data"]), mime_type=src["media_type"]))
         elif bloco["type"] == "text":

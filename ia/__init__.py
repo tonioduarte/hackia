@@ -7,6 +7,7 @@ from ia.funcoes import (
     ler_foto,
     montar_guia,
     substituto_simulado,
+    transcrever,
 )
 
 __all__ = [
@@ -19,4 +20,5 @@ __all__ = [
     "modo_falso",
     "montar_guia",
     "substituto_simulado",
+    "transcrever",
 ]
