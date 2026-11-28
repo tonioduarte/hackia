@@ -1,0 +1,38 @@
+"""Estilo Calm System (verde floresta, menta, marfim) e pequenos componentes HTML."""
+
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+
+CSS = (Path(__file__).parent / "estilo.css").read_text(encoding="utf-8")
+
+
+def aplicar_estilo() -> None:
+    st.html(f"<style>{CSS}</style>")
+
+
+def rotulo(numero: str, texto: str) -> None:
+    st.html(f'<div class="qa-rotulo"><span>{escape(numero)}</span>{escape(texto)}</div>')
+
+
+def titulo(texto: str, sub: str = "") -> None:
+    st.html(f'<h1 class="qa-titulo">{escape(texto)}</h1>'
+            + (f'<p class="qa-sub">{escape(sub)}</p>' if sub else ""))
+
+
+def chips(itens: list[str], tipo: str = "") -> str:
+    return "".join(f'<span class="qa-chip {tipo}">{escape(i)}</span>' for i in itens)
+
+
+def numero(valor: str, legenda: str) -> str:
+    return f'<div class="qa-num"><b>{escape(valor)}</b><span>{escape(legenda)}</span></div>'
+
+
+def aviso_ok(titulo_: str, texto: str) -> None:
+    st.html(f'<div class="qa-ok"><div class="qa-ok-ic">✓</div><div><b>{escape(titulo_)}</b>'
+            f'<span>{escape(texto)}</span></div></div>')
+
+
+def bolinha(cor: str) -> str:
+    return f'<span class="qa-dot" style="background:{cor}"></span>'

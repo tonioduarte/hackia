@@ -6,3 +6,7 @@ __pycache__/
 # Segredos: nunca subir chaves de API
 .env
 .streamlit/secrets.toml
+
+# Contas locais da demo (login)
+.usuarios.json
+.usuarios.tmp
