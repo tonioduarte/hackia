@@ -24,7 +24,7 @@ from pydantic import BaseModel
 from contratos import CheckIn, Extracao, Guia, Lacuna, Pedido, Pessoa, Tarefa
 from dados import carregar_falso
 from ia import prompts, schemas
-from ia.config import ESFORCO, MODELO, modo_falso
+from ia.config import ESFORCO, MODELO, PROVEDOR, modo_falso
 
 avisos: list[str] = []
 
@@ -44,7 +44,15 @@ def _cliente_api():
 
 
 def _chamar(sistema: str, conteudo, formato: type[M]) -> M:
-    """Uma chamada ao Claude com resposta validada no formato pedido."""
+    """Uma chamada ao Claude com resposta validada no formato pedido.
+
+    Com IA_PROVEDOR=gemini, a mesma chamada vai para o Gemini (temporário,
+    só para testes sem chave da Anthropic; ver ia/provedor_gemini.py).
+    """
+    if PROVEDOR == "gemini":
+        from ia import provedor_gemini
+
+        return provedor_gemini.chamar(sistema, conteudo, formato)
     r = _cliente_api().messages.parse(
         model=MODELO,
         max_tokens=16000,
@@ -72,8 +80,8 @@ def _json(obj) -> str:
     """Dataclass/lista -> texto JSON legível para colocar no prompt."""
     import json
 
-    if isinstance(obj, list):
-        obj = [asdict(o) for o in obj]
+    if isinstance(obj, list):  # lista de dataclasses ou de textos
+        obj = [asdict(o) if hasattr(o, "__dataclass_fields__") else o for o in obj]
     elif hasattr(obj, "__dataclass_fields__"):
         obj = asdict(obj)
     return json.dumps(obj, ensure_ascii=False, indent=2)

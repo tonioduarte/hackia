@@ -1,6 +1,7 @@
 """Roda o fluxo da Marina de ponta a ponta, só a parte de IA. Na raiz do repo:
     IA_FAKE=1 python -m ia.teste_rapido     # sem chave (respostas de dados/falso/)
     python -m ia.teste_rapido               # com ANTHROPIC_API_KEY (IA de verdade)
+    IA_PROVEDOR=gemini python -m ia.teste_rapido   # com GEMINI_API_KEY (teste temporário)
 Mostra o tempo de cada etapa e se ela veio da IA ou do modo falso.
 """
 import time

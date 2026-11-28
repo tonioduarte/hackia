@@ -21,7 +21,8 @@ Regras:
 - Nunca invente dia, horário ou duração. Se faltar, deixe vazio e escreva uma
   pergunta curta em `perguntas` (ex.: "A que horas o Léo sai da escola?").
 - `pessoas`: toda pessoa citada que poderia ajudar (irmão, vizinha...), com um id
-  curto em minúsculas sem acento (ex.: "joao", "ana"). Não inclua a cuidadora.
+  curto em minúsculas sem acento (ex.: "joao", "ana"). Não inclua a cuidadora
+  nem quem recebe cuidado (filhos, pais): só quem poderia ajudar.
 - `quem_pode`: só os ids de quem o próprio relato cita para aquela tarefa.
   Não deduza disponibilidade: isso é decidido pelas regras do app.
 - `informacoes`: detalhes práticos ditos no relato (jejum, valor, documento).
@@ -48,10 +49,12 @@ Português do Brasil, tom de família. Não culpe ninguém e não invente detalh
 GUIA = """Você monta o guia de passagem para alguém que vai cobrir uma tarefa da cuidadora.
 Use SOMENTE as informações fornecidas. Não acrescente orientação médica nem fatos novos.
 - `inicio` e `fim`: a janela que a pessoa deve reservar, em "HH:MM".
-- `passos`: sequência prática, do sair de casa ao terminar.
+- `passos`: SEMPRE de 3 a 6 passos práticos, montados a partir do que a tarefa
+  diz (o quê, quem, dia e hora), do sair de casa ao terminar.
 - `cuidados`: cada cuidado informado, com `origem` citando de onde veio.
-- `checklist`: o que levar ou conferir antes de sair.
-Se algo essencial não foi informado, NÃO preencha com suposição: deixe de fora."""
+- `checklist`: o que levar ou conferir antes de sair, só com base no informado.
+Não invente detalhes que ninguém informou (endereço, horas de jejum, documentos):
+deixe-os de fora. Quem vai achar o que falta é outra etapa."""
 
 # substituto_simulado: o diferencial do produto. A IA faz o papel de quem recebe
 # o guia e lê SÓ o guia (nunca o relato), para achar o que travaria uma pessoa real.
