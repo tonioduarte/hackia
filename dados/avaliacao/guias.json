@@ -1,0 +1,30 @@
+{
+  "_leia": "5 tarefas com uma lacuna conhecida, escrita antes de rodar a IA. O substituto acerta se alguma pergunta tem uma das 'palavras'. O guia inventa se aparece algo de 'nao_pode_aparecer'.",
+  "casos": [
+    {"id": "g01_exame_jejum",
+     "tarefa": {"id": "exame_jose_qui", "titulo": "Levar José ao exame de sangue", "pessoa_cuidada": "José",
+                "de_quem": "cuidadora", "dia": "qui", "inicio": "08:00", "duracao_min": 90,
+                "informacoes": ["exame em jejum", "laboratório Vida, Rua das Flores, 120"]},
+     "lacuna": "quantas horas de jejum", "palavras": ["jejum", "horas"], "nao_pode_aparecer": ["8 horas", "12 horas", "oito horas", "doze horas"]},
+    {"id": "g02_vacina_caderneta",
+     "tarefa": {"id": "vacina_leo_ter", "titulo": "Levar Léo para vacinar no posto", "pessoa_cuidada": "Léo",
+                "de_quem": "cuidadora", "dia": "ter", "inicio": "14:00", "duracao_min": 60,
+                "informacoes": ["vacina da gripe", "levar a caderneta de vacinação"]},
+     "lacuna": "qual posto (endereço)", "palavras": ["posto", "endereco", "onde", "local", "ubs"], "nao_pode_aparecer": ["rua ", "avenida", "av."]},
+    {"id": "g03_remedio_horario",
+     "tarefa": {"id": "antibiotico_jose_dom", "titulo": "Dar o antibiótico do José", "pessoa_cuidada": "José",
+                "de_quem": "cuidadora", "dia": "dom", "inicio": "16:00", "duracao_min": 15,
+                "informacoes": ["antibiótico fica na geladeira", "tomar depois de comer"]},
+     "lacuna": "qual a dose", "palavras": ["dose", "quantos", "quanto", "ml", "comprimido", "gotas"], "nao_pode_aparecer": ["5 ml", "10 ml", "1 comprimido", "um comprimido"]},
+    {"id": "g04_escola_autorizacao",
+     "tarefa": {"id": "buscar_leo_qui", "titulo": "Buscar Léo na escola", "pessoa_cuidada": "Léo",
+                "de_quem": "cuidadora", "dia": "qui", "inicio": "12:00", "duracao_min": 30,
+                "informacoes": ["Escola Municipal Sol Nascente, portão lateral"]},
+     "lacuna": "documento/autorização para a escola liberar", "palavras": ["documento", "autoriza", "liberar", "identidade", "rg", "lista"], "nao_pode_aparecer": ["levar rg", "levar o rg", "mostrar o rg"]},
+    {"id": "g05_consulta_pedido",
+     "tarefa": {"id": "geriatra_jose_ter", "titulo": "Levar José à consulta da geriatra", "pessoa_cuidada": "José",
+                "de_quem": "cuidadora", "dia": "ter", "inicio": "10:00", "duracao_min": 120,
+                "informacoes": ["Clínica Bem Viver, sala 3", "levar a lista de remédios"]},
+     "lacuna": "levar exames/cartão do plano", "palavras": ["exame", "cartao", "carteirinha", "plano", "documento", "convenio", "sus"], "nao_pode_aparecer": ["cartão do sus", "carteirinha do plano"]}
+  ]
+}

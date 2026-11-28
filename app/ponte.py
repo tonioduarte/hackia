@@ -42,6 +42,13 @@ def tarefas(dados: dict) -> list[Tarefa]:
             lista.append(Tarefa(id=f"trabalho_{d}", titulo="Seu trabalho", pessoa_cuidada=eu,
                                 de_quem="cuidadora", dia=d, inicio=trab["inicio"], duracao_min=dur,
                                 responsavel="cuidadora", confirmada=True))
+    # Compromissos da própria cuidadora (ex.: consulta dela). Ficam fora das horas
+    # de cuidado; `adiada` entra no "autocuidado adiado" do termômetro.
+    for c in dados["cuidadora"].get("compromissos", []):
+        lista.append(Tarefa(id=c["id"], titulo=c["titulo"], pessoa_cuidada=eu, de_quem="cuidadora",
+                            dia=c["dia"], inicio=c["inicio"],
+                            duracao_min=max(minutos(c["fim"]) - minutos(c["inicio"]), 0),
+                            adiada=c.get("adiada", False), responsavel="cuidadora", confirmada=True))
     cob = _coberturas(dados)
     for r in dados["rotina"]:
         p = pessoa(dados, r["pessoa"])
