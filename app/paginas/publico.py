@@ -6,12 +6,7 @@ import streamlit as st
 
 from app import auth, ui
 from app.estado import DEMO
-
-DESTAQUES = [
-    ("Tudo num lugar só", "Condições, alergias, remédios e rotina de cada pessoa."),
-    ("Rotina por áudio", "Você conta a semana e a IA organiza os horários."),
-    ("Substituto no WhatsApp", "Quem assume recebe um guia que responde às dúvidas."),
-]
+from app.paginas import landing
 
 
 def ir(tela: str) -> None:
@@ -33,26 +28,31 @@ def pagina() -> None:
 
 
 def _inicio() -> None:
-    logo, _, b1, b2 = st.columns([3, 3, 0.8, 1.1], vertical_alignment="center")
-    logo.html(ui.marca("2.1rem"))
-    b1.button("Entrar", on_click=ir, args=("entrar",), type="tertiary", key="topo_entrar")
-    b2.button("Criar conta", on_click=ir, args=("criar",), type="primary", key="topo_criar")
-
-    texto, imagem = st.columns([1, 1.05], gap="large", vertical_alignment="center")
-    with texto:
-        st.html('<div class="qa-rotulo" style="margin-top:2.5rem">para quem cuida de todo mundo</div>'
-                '<h1 class="qa-hero">Quando você precisa sair, alguém assume, sabendo de tudo.</h1>'
-                '<p class="qa-hero-sub">Junte num só lugar tudo sobre quem você cuida e passe o cuidado '
-                'para outra pessoa com um guia completo no WhatsApp.</p>')
-        c1, c2, _ = st.columns([1, 1.1, 0.6])
-        c1.button("Começar agora", on_click=ir, args=("criar",), type="primary", width="stretch")
-        c2.button("Ver demonstração", on_click=ver_demo, width="stretch")
-    imagem.html(f'<div class="qa-ilustra"><img src="{ui.ILUSTRACAO}" alt="Cuidadora e senhora sentadas no sofá"></div>')
-
-    st.html('<div class="qa-destaques">' + "".join(
-        f'<div><b>{t}</b><span>{d}</span></div>' for t, d in DESTAQUES) + '</div>'
-        '<div class="qa-apoio" style="text-align:center;margin-top:28px">Não substitui orientação médica '
-        '· CVV 188 · SAMU 192</div>')
+    st.html(landing.CSS_PAGINA)
+    with st.container(key="lp"):
+        with st.container(key="lp_topo"):
+            logo, links, b1, b2 = st.columns([2.2, 3.4, 1, 1.1], vertical_alignment="center")
+            logo.html(ui.marca("2rem"))
+            links.html(landing.NAV)
+            b1.button("Entrar", on_click=ir, args=("entrar",), type="tertiary", key="topo_entrar")
+            b2.button("Criar conta", on_click=ir, args=("criar",), type="primary", key="topo_criar")
+        with st.container(key="lp_hero"):
+            st.html(landing.HERO)
+            _, c1, c2, _ = st.columns([1.7, 1, 1, 1.7])
+            c1.button("Começar agora", on_click=ir, args=("criar",), type="primary", width="stretch",
+                      key="hero_criar")
+            c2.button("Ver demonstração", on_click=ver_demo, width="stretch", key="hero_demo",
+                      icon=":material/play_circle:")
+            st.html(landing.HERO_LINKS)
+        st.html(landing.secoes())
+        with st.container(key="lp_sobre"), st.container(key="lp_sobre_card"):
+            esq, dir_ = st.columns([1, 1.15], gap="large", vertical_alignment="center")
+            esq.html(landing.sobre_esquerda(ui.ILUSTRACAO))
+            with dir_:
+                st.html(landing.SOBRE_DIREITA)
+                st.button("Criar minha conta", on_click=ir, args=("criar",), key="sobre_criar",
+                          icon=":material/arrow_forward:", icon_position="right")
+        st.html(landing.rodape(ui.marca("1.8rem")))
 
 
 def _acesso(tela: str) -> None:
