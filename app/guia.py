@@ -40,6 +40,10 @@ def texto_guia(dados: dict, sub: dict) -> str:
         linhas += [f"Atenção: {x}" for x in p["cuidados"]]
     if sub.get("observacao"):
         linhas += ["", f"Recado da {c['nome'].split()[0]}: {sub['observacao']}"]
+    respondidas = [lac for lac in sub.get("lacunas") or [] if lac.get("resposta", "").strip()]
+    if respondidas:
+        linhas += ["", "O QUE FALTAVA NO GUIA"]
+        linhas += [f"• {lac['pergunta']} {lac['resposta']}" for lac in respondidas]
     linhas += ["", f"Dúvidas? Pergunte aqui (ex.: \"quais as alergias?\"). Emergência: SAMU 192. "
                    f"{c['nome'].split()[0]}: {formatar_tel(c['telefone'])}."]
     return "\n".join(linhas)
