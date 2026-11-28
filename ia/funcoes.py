@@ -87,9 +87,52 @@ def _json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2)
 
 
+def _contexto_familia() -> str:
+    """Quem é quem, tirado de dados/cenario_marina.json, para a IA usar os
+    mesmos nomes e ids do cenário ("meu pai" -> José; irmão -> "joao").
+    Sem isso a IA devolve "Pai" e ids que não batem com as autorizações."""
+    try:
+        from dados import carregar_cenario
+
+        c = carregar_cenario()
+        cuidadora = next(p.nome for p in c.pessoas if p.papel == "cuidadora")
+        apoio = ", ".join(f'{p.nome} (id "{p.id}")' for p in c.pessoas if p.papel == "apoio")
+        exemplos = {}
+        for t in c.tarefas:  # um exemplo de relato por pessoa cuidada
+            if t.pessoa_cuidada != cuidadora and t.origem:
+                exemplos.setdefault(t.pessoa_cuidada, t.origem)
+        cuidados = "\n".join(f'- {nome}: "{origem}"' for nome, origem in exemplos.items())
+        return (f"Cuidadora: {cuidadora}\nRede de apoio: {apoio}\n"
+                f"Quem recebe cuidado (com um trecho de relato anterior):\n{cuidados}")
+    except Exception:
+        return "Cuidadora: Marina"
+
+
+def _citada(pessoa, texto_relato: str) -> bool:
+    """A pessoa aparece no relato? Compara o id e o primeiro nome, sem acento."""
+    primeiro_nome = _slug(pessoa.nome).split("_")[0]
+    palavras = set(texto_relato.split())
+    return pessoa.id in palavras or primeiro_nome in palavras
+
+
+# Palavras de perguntas sobre disponibilidade/autorização, que são das regras.
+_SO_REGRAS = ("pode ajudar", "pode levar", "pode buscar", "vai poder", "consegue",
+              "disponivel", "disponibilidade", "autoriza", "livre")
+
+
+def _pergunta_das_regras(pergunta: str) -> bool:
+    texto = _slug(pergunta).replace("_", " ")
+    return any(chave in texto for chave in _SO_REGRAS)
+
+
 def _slug(texto: str) -> str:
     t = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", "_", t).strip("_")[:30]
+    return re.sub(r"[^a-z0-9]+", "_", t).strip("_")
+
+
+def _id(texto: str) -> str:
+    """Id curto para tarefas: slug com no máximo 30 caracteres."""
+    return _slug(texto)[:30]
 
 
 # ---------------------------------------------------------------------------
@@ -99,11 +142,14 @@ def extrair_tarefas(relato: str) -> Extracao:
     """Relato -> tarefas (com o trecho de origem), pessoas e perguntas de esclarecimento."""
 
     def real() -> dict:
-        r = _chamar(prompts.EXTRAIR, relato, schemas.ExtracaoIA)
+        # Vai junto quem é quem na família, para a IA usar os nomes e ids do
+        # cenário (pessoa_cuidada "José", pessoas "joao"/"ana").
+        r = _chamar(prompts.EXTRAIR, f"{_contexto_familia()}\n\nRelato de hoje:\n{relato}", schemas.ExtracaoIA)
         tarefas, usados = [], set()
         for t in r.tarefas:
-            # id legível e estável, ex.: "levar_jose_ao_exame_qui"
-            base = _slug(f"{t.titulo} {t.dia or ''}") or "tarefa"
+            # id no padrão do cenário (ex.: "exame_jose_qui"), sugerido pela IA e
+            # normalizado aqui; se vier vazio, monta a partir do título e do dia.
+            base = _id(t.id) or _id(f"{t.titulo} {t.dia or ''}") or "tarefa"
             tid, n = base, 2
             while tid in usados:
                 tid, n = f"{base}_{n}", n + 1
@@ -116,8 +162,18 @@ def extrair_tarefas(relato: str) -> Extracao:
                 "confirmada": False, "adiada": False,
                 "status": "so_dela", "responsavel": None,
             })
-        pessoas = [{"id": p.id, "nome": p.nome, "papel": "apoio"} for p in r.pessoas]
-        return {"tarefas": tarefas, "pessoas": pessoas, "perguntas": r.perguntas}
+        # Filtro 1 (Carlos): a IA às vezes lista gente do contexto da família que
+        # nem aparece no relato. Fica só quem foi citado de fato no relato de hoje.
+        texto = _slug(relato).replace("_", " ")
+        citadas = [p for p in r.pessoas if _citada(p, texto)]
+        ids = {p.id for p in citadas}
+        for t in tarefas:
+            t["quem_pode"] = [i for i in t["quem_pode"] if i in ids]
+        pessoas = [{"id": p.id, "nome": p.nome, "papel": "apoio"} for p in citadas]
+        # Filtro 2 (pergunta repetida): disponibilidade e autorização de quem ajuda
+        # são dados do cenário e decididos em logica/; a IA não deve perguntar isso.
+        perguntas = [q for q in r.perguntas if not _pergunta_das_regras(q)]
+        return {"tarefas": tarefas, "pessoas": pessoas, "perguntas": perguntas}
 
     return Extracao.de_dict(_responder("extrair_tarefas", real))
 
@@ -166,6 +222,13 @@ def montar_guia(tarefa: Tarefa, pessoa: Pessoa) -> Guia:
             f"Quem vai cobrir: {pessoa.nome}"
         )
         r = _chamar(prompts.GUIA, entrada, schemas.GuiaIA)
+        if len(r.passos) < 3:
+            # O gemini-3.5-flash-lite às vezes devolve só 1 ou 2 passos, mesmo o
+            # prompt pedindo de 3 a 6. Tenta UMA vez de novo, lembrando a regra,
+            # e fica com a resposta que tiver mais passos.
+            r2 = _chamar(prompts.GUIA, entrada + "\n\nAtenção: escreva de 3 a 6 passos.", schemas.GuiaIA)
+            if len(r2.passos) > len(r.passos):
+                r = r2
         return {
             "tarefa_id": tarefa.id, "pessoa_id": pessoa.id,
             "janela": {"dia": tarefa.dia, "inicio": r.inicio, "fim": r.fim},

@@ -14,13 +14,21 @@ Ela conta a rotina do jeito dela, bagunçado. Transforme o relato em tarefas.
 Regras:
 - Uma tarefa por compromisso concreto, inclusive o trabalho e as consultas dela.
 - `origem`: copie o trecho EXATO do relato que gerou a tarefa.
-- `de_quem`: "cuidadora" se o compromisso é dela mesma (trabalho, consulta dela);
-  "familiar" se é o cuidado de outra pessoa (filho, pai, mãe).
+- `id`: "<assunto>_<pessoa>_<dia>", minúsculas, sem acento, palavras curtas.
+  Ex.: "exame_jose_qui", "buscar_leo_qui", "passeio_leo_sex", "trabalho_qui".
+- `pessoa_cuidada`: o primeiro nome de quem recebe o cuidado (ex.: "José", "Léo").
+  Se o compromisso é da própria cuidadora (trabalho, consulta dela), use o nome dela.
+- `de_quem`: "familiar" se o relato diz que outra pessoa já faz a tarefa;
+  senão "cuidadora".
 - Horários em "HH:MM": "oito" -> "08:00", "meio-dia" -> "12:00", "duas da tarde" -> "14:00".
 - Dia em três letras: seg, ter, qua, qui, sex, sab, dom.
+- Não pergunte se alguém pode ajudar, está disponível ou autorizado: o app já sabe.
 - Nunca invente dia, horário ou duração. Se faltar, deixe vazio e escreva uma
-  pergunta curta em `perguntas` (ex.: "A que horas o Léo sai da escola?").
-- `pessoas`: toda pessoa citada que poderia ajudar (irmão, vizinha...), com um id
+  pergunta curta em `perguntas` (ex.: "A que horas o Léo sai da escola?",
+  "Quanto tempo leva o exame do seu pai?").
+- Use os nomes e ids do contexto da família quando o relato falar dessas
+  pessoas ("meu pai", "minha irmã"). Extraia só as tarefas do "Relato de hoje".
+- `pessoas`: toda pessoa citada NO RELATO DE HOJE que poderia ajudar (irmão, vizinha...), com um id
   curto em minúsculas sem acento (ex.: "joao", "ana"). Não inclua a cuidadora
   nem quem recebe cuidado (filhos, pais): só quem poderia ajudar.
 - `quem_pode`: só os ids de quem o próprio relato cita para aquela tarefa.
@@ -41,7 +49,8 @@ Não faça terapia, não avalie como ela está e não dê conselhos."""
 # escrever_pedido: tarefa + pessoa apta -> mensagem curta. A cuidadora edita e aprova.
 PEDIDO = """Você escreve um pedido de ajuda em nome do plano da família.
 Mensagem curta (até 3 frases), calorosa e concreta: uma tarefa, dia, hora,
-duração aproximada e um pedido de resposta "sim" ou "não".
+duração e um pedido de resposta "sim" ou "não".
+Se `duracao_min` for 0, a duração não foi informada: não fale de duração.
 Português do Brasil, tom de família. Não culpe ninguém e não invente detalhes."""
 
 # montar_guia: tarefa + o que a cuidadora informou -> passos, cuidados e checklist.
@@ -49,8 +58,9 @@ Português do Brasil, tom de família. Não culpe ninguém e não invente detalh
 GUIA = """Você monta o guia de passagem para alguém que vai cobrir uma tarefa da cuidadora.
 Use SOMENTE as informações fornecidas. Não acrescente orientação médica nem fatos novos.
 - `inicio` e `fim`: a janela que a pessoa deve reservar, em "HH:MM".
-- `passos`: SEMPRE de 3 a 6 passos práticos, montados a partir do que a tarefa
-  diz (o quê, quem, dia e hora), do sair de casa ao terminar.
+- `passos`: SEMPRE de 3 a 6 passos práticos, falando direto com quem vai cobrir
+  ("Busque o José em casa", "Leve-o ao exame às 08:00", "Traga-o de volta"),
+  montados a partir do que a tarefa diz (o quê, quem, dia e hora).
 - `cuidados`: cada cuidado informado, com `origem` citando de onde veio.
 - `checklist`: o que levar ou conferir antes de sair, só com base no informado.
 Não invente detalhes que ninguém informou (endereço, horas de jejum, documentos):
