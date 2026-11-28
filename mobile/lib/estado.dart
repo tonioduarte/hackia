@@ -158,7 +158,21 @@ class Estado extends ChangeNotifier {
     salvar();
   }
 
+  static const exemploId = 'exemplo_jose';
+
+  /// José da demonstração, mostrado como modelo nas contas novas (só leitura, não entra nos dados).
+  Map<String, dynamic> get exemplo {
+    final jose = (_copiaDemo()['pessoas'] as List).cast<Map<String, dynamic>>().firstWhere((p) => p['id'] == 'jose');
+    return {...jose, 'id': exemploId};
+  }
+
+  List<Map<String, dynamic>> get rotinaExemplo => [
+    for (final r in (_copiaDemo()['rotina'] as List).cast<Map<String, dynamic>>())
+      if (r['pessoa'] == 'jose') {...r, 'pessoa': exemploId},
+  ];
+
   Map<String, dynamic>? pessoa(String? id) {
+    if (id == exemploId) return exemplo;
     for (final p in pessoas) {
       if (p['id'] == id) return p;
     }

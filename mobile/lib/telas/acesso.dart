@@ -16,7 +16,7 @@ class _AcessoState extends State<Acesso> {
   late bool _criar = widget.criar;
   final _nome = TextEditingController(), _email = TextEditingController(), _tel = TextEditingController();
   final _senha = TextEditingController(), _senha2 = TextEditingController();
-  bool _exemplo = true, _lgpd = false;
+  bool _lgpd = false;
   String? _erro;
 
   void _pronto(String? erro) {
@@ -29,13 +29,7 @@ class _AcessoState extends State<Acesso> {
     if (_senha.text != _senha2.text) return setState(() => _erro = 'As senhas não são iguais.');
     if (!_lgpd) return setState(() => _erro = 'Para continuar, aceite o uso dos dados de saúde.');
     _pronto(
-      estado.criarConta(
-        nome: _nome.text,
-        email: _email.text,
-        telefone: _tel.text,
-        senha: _senha.text,
-        exemplo: _exemplo,
-      ),
+      estado.criarConta(nome: _nome.text, email: _email.text, telefone: _tel.text, senha: _senha.text, exemplo: false),
     );
   }
 
@@ -107,13 +101,6 @@ class _AcessoState extends State<Acesso> {
         _campo(_senha, 'Senha', Icons.lock_outline, oculto: true, chave: 'senha'),
         if (_criar) _campo(_senha2, 'Repita a senha', Icons.lock_outline, oculto: true, chave: 'senha2'),
         if (_criar) ...[
-          SwitchListTile(
-            value: _exemplo,
-            onChanged: (v) => setState(() => _exemplo = v),
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: Cor.menta,
-            title: Text('Começar com dados de exemplo', style: sans(14, cor: Cor.marfim)),
-          ),
           CheckboxListTile(
             key: const Key('lgpd'),
             value: _lgpd,

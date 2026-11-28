@@ -9,13 +9,66 @@ import '../widgets.dart';
 void abrirFicha(BuildContext context, Map<String, dynamic> p) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => FichaTela(p['id'] as String)));
 
+/// Seções da ficha detalhada, no mesmo formato do José de exemplo.
+const secoesFicha = [
+  ('Identificação', 'Nome completo, documentos, cartão SUS, plano de saúde…'),
+  ('Comunicação', 'Como falar com a pessoa, como ela pede ajuda…'),
+  ('Alimentação', 'O que come, o que evita, restrições, como servir…'),
+  ('Mobilidade e prevenção de quedas', 'Andador, cadeira, transferências, banho…'),
+  ('Comportamento e humor', 'O que acalma, o que irrita, horários difíceis…'),
+  ('Sono', 'Horário, ritual, o que ajuda a dormir…'),
+  ('Sinais de alerta (orientações registradas)', 'O que observar e o que fazer…'),
+  ('Preferências', 'Do que gosta, do que não gosta, rotinas que importam…'),
+];
+
+final _horaRemedio = RegExp(r'\b(\d{1,2})(?:[:h](\d{2}))?\s*h?(?=\s*(,|;|$|\se\s))');
+
+Map<String, dynamic> _lerRemedio(String linha) {
+  final hs = [
+    for (final m in _horaRemedio.allMatches(linha))
+      if (int.parse(m[1]!) < 24) '${m[1]!.padLeft(2, '0')}:${m[2] ?? '00'}',
+  ];
+  final resto = linha
+      .replaceAll(_horaRemedio, '')
+      .split(RegExp(r'\s*[,;]\s*|\se\s'))
+      .map((x) => x.trim())
+      .where((x) => x.isNotEmpty)
+      .toList();
+  return {
+    'nome': resto.isEmpty ? linha.trim() : resto.first,
+    'dose': resto.skip(1).join(', '),
+    'horarios': hs,
+    'como': '',
+    'estoque_dias': 30,
+  };
+}
+
+final _telefone = RegExp(r'[\d()+\s\-]{8,}$');
+
 Future<void> editarPessoa(BuildContext context, [Map<String, dynamic>? p]) async {
+  final ficha = (p?['ficha'] as List? ?? []).cast<Map<String, dynamic>>();
+  final exemplo = {for (final s in (estado.exemplo['ficha'] as List).cast<Map<String, dynamic>>()) s['titulo']: s};
   final nome = TextEditingController(text: p?['nome'] as String?);
   final relacao = TextEditingController(text: p?['relacao'] as String?);
   final idade = TextEditingController(text: p == null ? null : '${p['idade']}');
   final cond = TextEditingController(text: textos(p?['condicoes']).join(', '));
   final alerg = TextEditingController(text: textos(p?['alergias']).join(', '));
   final cuid = TextEditingController(text: textos(p?['cuidados']).join('\n'));
+  final rems = TextEditingController();
+  final conts = TextEditingController(
+    text: [
+      for (final c in (p?['contatos'] as List? ?? []).cast<Map<String, dynamic>>()) '${c['nome']} - ${c['telefone']}',
+    ].join('\n'),
+  );
+  final secoes = {
+    for (final (t, _) in secoesFicha)
+      t: TextEditingController(text: textos(ficha.where((s) => s['titulo'] == t).firstOrNull?['itens']).join('\n')),
+  };
+  String dica(String t, String padrao) {
+    final ex = textos(exemplo[t]?['itens']);
+    return ex.isEmpty ? padrao : 'Ex.: ${ex.first}';
+  }
+
   await folha(context, p == null ? 'Nova pessoa' : 'Editar ${p['nome']}', [
     campo(nome, 'Nome'),
     Row(
@@ -25,13 +78,29 @@ Future<void> editarPessoa(BuildContext context, [Map<String, dynamic>? p]) async
         SizedBox(width: 110, child: campo(idade, 'Idade', teclado: TextInputType.number)),
       ],
     ),
-    campo(cond, 'Condições e deficiências', dica: 'Separe por vírgula'),
-    campo(alerg, 'Alergias', dica: 'Separe por vírgula'),
+    campo(cond, 'Condições e deficiências', dica: 'Ex.: Diabetes tipo 2, Hipertensão'),
+    campo(alerg, 'Alergias', dica: 'Ex.: Dipirona (separe por vírgula)'),
     campo(cuid, 'Cuidados importantes', dica: 'Um por linha', linhas: 3),
+    if (p == null)
+      campo(
+        rems,
+        'Remédios',
+        dica: 'Um por linha: nome, dose, horários\nEx.: Metformina 850 mg, 1 comprimido, 08:00, 20:00',
+        linhas: 3,
+      ),
+    campo(
+      conts,
+      'Contatos de saúde',
+      dica: 'Um por linha: nome - telefone\nEx.: Dra. Helena (geriatra) - 11 99999-0000',
+      linhas: 2,
+    ),
+    const Rotulo('Ficha detalhada · uma informação por linha'),
+    for (final (t, padrao) in secoesFicha) campo(secoes[t]!, t, dica: dica(t, padrao), linhas: 3),
     Builder(
       builder: (c) => FilledButton(
         onPressed: () {
           if (nome.text.trim().isEmpty) return aviso(c, 'Informe o nome.');
+          final padroes = {for (final (t, _) in secoesFicha) t};
           final campos = {
             'nome': nome.text.trim(),
             'relacao': relacao.text.trim(),
@@ -39,6 +108,19 @@ Future<void> editarPessoa(BuildContext context, [Map<String, dynamic>? p]) async
             'condicoes': separar(cond.text),
             'alergias': separar(alerg.text),
             'cuidados': linhas(cuid.text),
+            'contatos': [
+              for (final l in linhas(conts.text))
+                {
+                  'nome': l.replaceAll(_telefone, '').replaceAll(RegExp(r'[\s\-–:]+$'), '').trim(),
+                  'telefone': (_telefone.firstMatch(l)?[0] ?? '').replaceAll(RegExp(r'[^\d+]'), ''),
+                },
+            ],
+            'ficha': [
+              for (final (t, _) in secoesFicha)
+                if (linhas(secoes[t]!.text).isNotEmpty) {'titulo': t, 'itens': linhas(secoes[t]!.text)},
+              for (final s in ficha)
+                if (!padroes.contains(s['titulo'])) s,
+            ],
           };
           if (p != null) {
             p.addAll(campos);
@@ -49,9 +131,7 @@ Future<void> editarPessoa(BuildContext context, [Map<String, dynamic>? p]) async
               ...campos,
               'cor': cor[0],
               'texto': cor[1],
-              'remedios': <dynamic>[],
-              'contatos': <dynamic>[],
-              'ficha': <dynamic>[],
+              'remedios': [for (final l in linhas(rems.text)) _lerRemedio(l)],
             });
           }
           estado.salvar();
@@ -139,8 +219,9 @@ class PessoasTela extends StatelessWidget {
           children: [
             const Entrada(child: Titulo('Pessoas cuidadas', 'Toque para abrir a ficha completa.')),
             const SizedBox(height: 16),
-            if (estado.pessoas.isEmpty) const Vazio(Icons.favorite_border, 'Ninguém cadastrado ainda.'),
-            for (final (k, p) in estado.pessoas.indexed)
+            if (estado.pessoas.isEmpty)
+              const Vazio(Icons.favorite_border, 'Ninguém cadastrado ainda. Toque em Nova pessoa ou veja o exemplo.'),
+            for (final (k, p) in [...estado.pessoas, if (!estado.demo) estado.exemplo].indexed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Entrada(
@@ -158,7 +239,15 @@ class PessoasTela extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(p['nome'] as String, style: serif(25)),
+                                  Row(
+                                    children: [
+                                      Flexible(child: Text(p['nome'] as String, style: serif(25))),
+                                      if (p['id'] == Estado.exemploId) ...[
+                                        const SizedBox(width: 8),
+                                        const Etiqueta('Exemplo', fundo: Cor.pedra, cor: Cor.tinta),
+                                      ],
+                                    ],
+                                  ),
                                   Text('${p['relacao']} · ${p['idade']} anos', style: sans(13, cor: Cor.suave)),
                                 ],
                               ),
@@ -244,10 +333,11 @@ class FichaTela extends StatelessWidget {
     builder: (context, _) {
       final p = estado.pessoa(id);
       if (p == null) return const Scaffold();
+      final ex = id == Estado.exemploId;
       final fundo = corHex(p['cor'] as String?);
       final texto = corHex(p['texto'] as String?, Cor.marfim);
       final remedios = (p['remedios'] as List).cast<Map<String, dynamic>>();
-      final rotina = estado.rotina.where((r) => r['pessoa'] == id).toList();
+      final rotina = (ex ? estado.rotinaExemplo : estado.rotina).where((r) => r['pessoa'] == id).toList();
       final ficha = (p['ficha'] as List? ?? []).cast<Map<String, dynamic>>();
       final contatos = (p['contatos'] as List).cast<Map<String, dynamic>>();
       var o = 0;
@@ -260,11 +350,12 @@ class FichaTela extends StatelessWidget {
               backgroundColor: fundo,
               foregroundColor: texto,
               actions: [
-                IconButton(
-                  tooltip: 'Editar',
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => editarPessoa(context, p),
-                ),
+                if (!ex)
+                  IconButton(
+                    tooltip: 'Editar',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => editarPessoa(context, p),
+                  ),
                 IconButton(
                   tooltip: 'Compartilhar ficha',
                   icon: const Icon(Icons.ios_share),
@@ -275,7 +366,7 @@ class FichaTela extends StatelessWidget {
               ],
               flexibleSpace: FlexibleSpaceBar(
                 titlePadding: const EdgeInsetsDirectional.only(start: 56, bottom: 14),
-                title: Text(p['nome'] as String, style: serif(26, cor: texto)),
+                title: Text(ex ? '${p['nome']} · Exemplo' : p['nome'] as String, style: serif(26, cor: texto)),
                 background: Stack(
                   children: [
                     Positioned(
@@ -324,7 +415,7 @@ class FichaTela extends StatelessWidget {
                             runSpacing: 6,
                             children: [for (final c in textos(p['condicoes'])) Etiqueta(c)],
                           ),
-                    () => editarPessoa(context, p),
+                    ex ? null : () => editarPessoa(context, p),
                   ),
                   _secao(
                     o++,
@@ -365,7 +456,7 @@ class FichaTela extends StatelessWidget {
                     textos(p['cuidados']).isEmpty
                         ? Text('Nenhum cuidado cadastrado ainda.', style: sans(14, cor: Cor.suave))
                         : _itens(textos(p['cuidados'])),
-                    () => editarPessoa(context, p),
+                    ex ? null : () => editarPessoa(context, p),
                   ),
                   for (final s in ficha)
                     _secao(
@@ -373,7 +464,7 @@ class FichaTela extends StatelessWidget {
                       s['titulo'] as String,
                       Icons.notes_rounded,
                       _itens(textos(s['itens'])),
-                      () => editarSecao(context, p, s),
+                      ex ? null : () => editarSecao(context, p, s),
                     ),
                   if (contatos.isNotEmpty)
                     _secao(
@@ -385,7 +476,7 @@ class FichaTela extends StatelessWidget {
                           for (final c in contatos)
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              onTap: () => editarContatoSaude(context, p, c),
+                              onTap: ex ? null : () => editarContatoSaude(context, p, c),
                               title: Text(c['nome'] as String, style: sans(14, peso: FontWeight.w500)),
                               subtitle: Text(c['telefone'] as String, style: sans(12.5, cor: Cor.suave)),
                               trailing: IconButton.filledTonal(
@@ -397,31 +488,40 @@ class FichaTela extends StatelessWidget {
                         ],
                       ),
                     ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      ActionChip(
-                        avatar: const Icon(Icons.add, size: 18, color: Cor.floresta),
-                        label: const Text('Seção da ficha'),
-                        onPressed: () => editarSecao(context, p),
+                  if (ex)
+                    Cartao(
+                      cor: Cor.menta,
+                      child: Text(
+                        'Este é um exemplo para você se inspirar. Ele não entra na sua rotina nem nos guias.',
+                        style: sans(13.5),
                       ),
-                      ActionChip(
-                        avatar: const Icon(Icons.add_call, size: 18, color: Cor.floresta),
-                        label: const Text('Contato de saúde'),
-                        onPressed: () => editarContatoSaude(context, p),
-                      ),
-                      ActionChip(
-                        avatar: const Icon(Icons.medication_outlined, size: 18, color: Cor.floresta),
-                        label: const Text('Remédio'),
-                        onPressed: () {
-                          Navigator.of(context).popUntil((r) => r.isFirst);
-                          abaAtual.value = 3;
-                        },
-                      ),
-                    ],
-                  ),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        ActionChip(
+                          avatar: const Icon(Icons.add, size: 18, color: Cor.floresta),
+                          label: const Text('Seção da ficha'),
+                          onPressed: () => editarSecao(context, p),
+                        ),
+                        ActionChip(
+                          avatar: const Icon(Icons.add_call, size: 18, color: Cor.floresta),
+                          label: const Text('Contato de saúde'),
+                          onPressed: () => editarContatoSaude(context, p),
+                        ),
+                        ActionChip(
+                          avatar: const Icon(Icons.medication_outlined, size: 18, color: Cor.floresta),
+                          label: const Text('Remédio'),
+                          onPressed: () {
+                            Navigator.of(context).popUntil((r) => r.isFirst);
+                            abaAtual.value = 3;
+                          },
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () => SharePlus.instance.share(
