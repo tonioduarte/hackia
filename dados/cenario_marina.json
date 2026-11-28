@@ -8,7 +8,7 @@
        {"dia": "qui", "inicio": "07:00", "fim": "12:00"},
        {"dia": "sab", "inicio": "08:00", "fim": "12:00"}
      ],
-     "autorizacoes": []},
+     "autorizacoes": ["exame_jose_qui", "passeio_jose_sab"]},
     {"id": "ana", "nome": "Ana", "papel": "apoio",
      "disponibilidade": [
        {"dia": "seg", "inicio": "18:30", "fim": "21:00"},

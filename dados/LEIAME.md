@@ -23,6 +23,7 @@ Tudo aqui é fictício. Dona da pasta: pessoa 4.
 - **Só dela:** tarefa de cuidado com `status` igual a `so_dela` ou `sem_responsavel`. Se ninguém aceitou, a tarefa continua com ela.
 - **Autocuidado adiado:** compromisso da Marina com `adiada: true`.
 - **Choque:** duas tarefas no mesmo dia que se sobrepõem, com folga de 30 minutos, e que **continuam com a Marina** (os compromissos dela e as tarefas só dela). Tarefa coberta por outra pessoa não choca. Tarefas sem horário (`inicio: null`) não chocam.
+- **Autorização:** cada pessoa de apoio lista em `autorizacoes` os ids das tarefas que pode assumir. João: exame do José e passeio de sábado. Ana: buscar o Léo e o futebol. Carlos: nenhuma, por isso não é sugerido para buscar o Léo (caso 8).
 
 ## Números que a demo precisa mostrar
 
@@ -34,6 +35,13 @@ Com o cenário e as 3 tarefas extraídas do relato:
 | João aceita o exame; Ana recusa o Léo | 23 h | 8 de 12 | 1 (trabalho × Léo) | 1 |
 
 Os choques de quinta: o trabalho vai das 7h às 14h, o exame das 8h às 9h30 e a busca do Léo das 12h às 12h30. Nenhuma outra tarefa da semana se sobrepõe.
+
+## Com a IA real
+
+Esses números valem para o modo falso. Com a IA de verdade, dois pontos ainda dependem de decisão da equipe:
+
+- **Ids:** a IA gera ids próprios (por exemplo, `buscar_o_leo_na_escola_qui`), que não batem com as autorizações acima.
+- **Durações:** o relato não diz quanto duram o exame e o pagamento do passeio; a IA devolve 0 e as horas de cuidado ficam abaixo de 23 h.
 
 ## Ainda falta
 
