@@ -138,7 +138,19 @@ class Marca extends StatelessWidget {
   final bool claro;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Opacity(
+        opacity: .9,
+        child: Image.asset('assets/logo.png', width: tamanho * 1.05, height: tamanho * 1.05),
+      ),
+      SizedBox(width: tamanho * .28),
+      _nome(),
+    ],
+  );
+
+  Widget _nome() => Text.rich(
     TextSpan(
       children: [
         TextSpan(

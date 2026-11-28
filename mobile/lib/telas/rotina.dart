@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -411,7 +412,7 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
     setState(() => _ouvindo = true);
     _pulso.repeat();
     await _voz.listen(
-      listenOptions: SpeechListenOptions(partialResults: true, localeId: 'pt_BR'),
+      listenOptions: SpeechListenOptions(partialResults: true, localeId: kIsWeb ? 'pt-BR' : 'pt_BR'),
       onResult: (r) => setState(() => _texto.text = base + r.recognizedWords),
     );
   }
