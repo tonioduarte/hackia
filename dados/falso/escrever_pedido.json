@@ -1,0 +1,3 @@
+{"id": "pedido_exame_joao", "tarefa_id": "exame_jose_qui", "pessoa_id": "joao",
+ "mensagem": "João, você consegue levar o pai ao exame de sangue na quinta às 8h? Leva cerca de 1h30. Responde só sim ou não.",
+ "aprovado": false, "resposta": "pendente"}

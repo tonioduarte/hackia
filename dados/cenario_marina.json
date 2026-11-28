@@ -1,0 +1,22 @@
+{
+  "_nota": "Esqueleto. A pessoa 4 completa com as 12 tarefas da semana da Marina.",
+  "pessoas": [
+    {"id": "marina", "nome": "Marina", "papel": "cuidadora",
+     "disponibilidade": [], "autorizacoes": []},
+    {"id": "joao", "nome": "João", "papel": "apoio",
+     "disponibilidade": [{"dia": "qui", "inicio": "07:00", "fim": "12:00"}],
+     "autorizacoes": []},
+    {"id": "ana", "nome": "Ana", "papel": "apoio",
+     "disponibilidade": [{"dia": "qui", "inicio": "11:00", "fim": "18:00"}],
+     "autorizacoes": ["buscar_leo_qui"]},
+    {"id": "carlos", "nome": "Carlos (vizinho)", "papel": "apoio",
+     "disponibilidade": [{"dia": "qui", "inicio": "08:00", "fim": "18:00"}],
+     "autorizacoes": []}
+  ],
+  "tarefas": [
+    {"id": "trabalho_qui", "titulo": "Trabalho da Marina", "pessoa_cuidada": "Marina",
+     "de_quem": "cuidadora", "dia": "qui", "inicio": "07:00", "duracao_min": 420,
+     "informacoes": [], "quem_pode": [], "origem": "Quinta eu trabalho das sete às duas.",
+     "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": "marina"}
+  ]
+}
