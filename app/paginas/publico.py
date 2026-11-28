@@ -56,33 +56,37 @@ def _inicio() -> None:
 
 
 def _acesso(tela: str) -> None:
-    painel, form = st.columns([1, 1], gap=None)
-    painel.html(f'''<div class="qa-painel">
-      <div class="qa-painel-txt">{ui.marca("2.2rem")}
-        <p>Você não precisa cuidar sozinha.</p></div>
-      <img src="{ui.ILUSTRACAO}" alt="Cuidadora e senhora sentadas no sofá">
-    </div>''')
-    with form, st.container(key="acesso"):
-        st.button("Voltar ao início", on_click=ir, args=("inicio",), type="tertiary",
-                  icon=":material/arrow_back:", key="voltar")
-        st.html('<div class="qa-ola">Olá! Que bom ter você aqui.<br>'
-                '<span>Organize o cuidado e passe o bastão com segurança.</span></div>')
-        escolha = st.segmented_control("Acesso", ["Entrar", "Criar conta"], label_visibility="collapsed",
-                                       default="Entrar" if tela == "entrar" else "Criar conta", key=f"seg_{tela}")
-        if escolha and escolha != ("Entrar" if tela == "entrar" else "Criar conta"):
-            st.session_state.tela = "entrar" if escolha == "Entrar" else "criar"
-            st.rerun()
-        _form_entrar() if tela == "entrar" else _form_criar()
-        st.html('<div class="qa-ou"><span>ou</span></div>')
-        st.button("Ver a demonstração com a Marina", on_click=ver_demo, width="stretch",
-                  icon=":material/visibility:")
+    st.html('<style>.stApp { background:var(--fundo-acesso) !important; } [data-testid="stHeader"] { background:transparent; }'
+            '.block-container { max-width:1120px; padding-top:3.4rem; }</style>')
+    with st.container(key="acesso_card"):
+        lado, form = st.columns([1.12, 1], gap=None)
+        lado.html(f'''<div class="qa-lado">
+          <div>{ui.marca("2rem")}<p class="qa-lado-frase">Você não precisa cuidar sozinha.</p></div>
+          <div class="qa-lado-arte"><img src="{ui.ILUSTRACAO}" alt="Cuidadora apoiando uma senhora sentada"></div>
+          <div class="qa-lado-rodape">© 2026 cuidAI · Hack IA Brasil<br>Dados fictícios. Não substitui orientação médica.</div>
+        </div>''')
+        with form, st.container(key="acesso_form"):
+            st.button("Voltar ao início", on_click=ir, args=("inicio",), type="tertiary",
+                      icon=":material/arrow_back:", key="voltar")
+            if tela == "entrar":
+                st.html('<h1 class="qa-acesso-tit">Entrar</h1>')
+                _form_entrar()
+                st.html('<p class="qa-acesso-troca">Ainda não tem conta?</p>')
+                st.button("Criar conta", on_click=ir, args=("criar",), type="tertiary", key="trocar")
+            else:
+                st.html('<h1 class="qa-acesso-tit">Criar conta</h1>')
+                _form_criar()
+                st.html('<p class="qa-acesso-troca">Já tem conta?</p>')
+                st.button("Entrar", on_click=ir, args=("entrar",), type="tertiary", key="trocar")
+            st.button("Ver a demonstração com a Marina", on_click=ver_demo, type="tertiary", key="demo_link")
+            st.html('<p class="qa-acesso-ajuda">Precisa de ajuda agora? CVV 188 · SAMU 192</p>')
 
 
 def _form_entrar() -> None:
     with st.form("login", border=False):
         email = st.text_input("E-mail")
         senha = st.text_input("Senha", type="password")
-        if st.form_submit_button("Entrar", type="primary"):
+        if st.form_submit_button("Entrar", type="primary", width="stretch"):
             usuario, dados = auth.entrar(email, senha)
             if usuario:
                 _logar(usuario, dados)
@@ -101,7 +105,7 @@ def _form_criar() -> None:
         senha2 = c4.text_input("Confirmar senha", type="password")
         exemplo = st.checkbox("Começar com dados de exemplo", value=True)
         consentimento = st.checkbox("Concordo em guardar os dados de saúde de quem cuido (LGPD)")
-        if st.form_submit_button("Criar conta", type="primary"):
+        if st.form_submit_button("Criar conta", type="primary", width="stretch"):
             if senha != senha2:
                 st.error("As senhas não conferem.")
             elif not consentimento:
