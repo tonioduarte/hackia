@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 
 import ia
-from logica import guia_pronto, tarefa_com_crianca
+from logica import guia_pronto
 
 from app import ponte, ui
 from app.agenda import minutos
@@ -61,24 +61,19 @@ def _nova(dados: dict) -> None:
             st.rerun()
 
 
-def _quem_pode(dados: dict, sub: dict) -> None:
-    """Avisa, pelas regras, as tarefas do período que essa pessoa não pode assumir."""
-    pids = {p["nome"] for p in dados["pessoas"] if p["id"] in sub["pessoas"]}
-    bloqueadas = []
-    for t in ponte.tarefas(dados):
-        if t.dia != sub["dia"] or t.pessoa_cuidada not in pids or not t.inicio:
-            continue
-        if not (minutos(sub["inicio"]) <= minutos(t.inicio) < minutos(sub["fim"])):
-            continue
-        if sub["contato_id"] not in [p.id for p in ponte.aptas(dados, t)]:
-            motivo = "não tem autorização (criança)" if tarefa_com_crianca(t) else "não está livre nesse horário"
-            bloqueadas.append(f"{t.inicio} {t.titulo} ({t.pessoa_cuidada}): {motivo}")
-    if bloqueadas:
+def _quem_pode(dados: dict, sub: dict) -> bool:
+    """Avisa, pelas regras, as tarefas do período que essa pessoa não pode assumir.
+
+    Devolve True quando falta autorização para alguma tarefa com criança: aí o envio fica travado.
+    """
+    avisos, sem_autorizacao = ponte.impedimentos(dados, sub)
+    if avisos:
         st.warning(f"Pelas regras, {sub['contato_nome'].split()[0]} não pode assumir:\n\n"
-                   + "\n".join(f"- {b}" for b in bloqueadas), icon=":material/block:")
+                   + "\n".join(f"- {x}" for x in avisos), icon=":material/block:")
+    return sem_autorizacao
 
 
-def _substituto_simulado(dados: dict, sub: dict) -> bool:
+def _substituto_simulado(dados: dict, sub: dict, bloqueada: bool = False) -> bool:
     """O diferencial: a IA lê só o guia, como quem vai cobrir, e aponta o que travaria.
 
     Devolve True quando o guia já foi testado e não tem pergunta aberta (logica.guia_pronto).
@@ -109,7 +104,10 @@ def _substituto_simulado(dados: dict, sub: dict) -> bool:
         guia = ponte.guia_da_substituicao(sub, texto_guia(dados, sub))
         abertas = sum(lac.aberta for lac in guia.lacunas)
         if guia_pronto(guia):
-            ui.aviso_ok("Guia testado.", "Nenhuma pergunta aberta. Pode enviar.")
+            if bloqueada:
+                ui.aviso_ok("Guia testado.", "Nenhuma pergunta aberta, mas o envio segue travado pela autorização.")
+            else:
+                ui.aviso_ok("Guia testado.", "Nenhuma pergunta aberta. Pode enviar.")
             return True
         st.html(f'<p class="qa-apoio">Envio travado: {abertas} pergunta(s) aberta(s).</p>')
         return False
@@ -155,8 +153,8 @@ def pagina() -> None:
                            format_func=lambda i: (lambda s: f"{s['contato_nome']} · {DIAS_NOME[s['dia']]} "
                                                             f"{s['inicio']}–{s['fim']}")(next(x for x in subs if x["id"] == i)))
         sub = next(s for s in subs if s["id"] == sid)
-        _quem_pode(dados, sub)
-        pronto = _substituto_simulado(dados, sub)
+        bloqueada = _quem_pode(dados, sub)
+        pronto = _substituto_simulado(dados, sub, bloqueada) and not bloqueada
         st.write("")
         c1, c2 = st.columns(2)
         if pronto:
@@ -164,7 +162,8 @@ def pagina() -> None:
                            type="primary", width="stretch", icon=":material/send:")
         else:
             c1.button("Enviar pelo WhatsApp", disabled=True, width="stretch", icon=":material/lock:",
-                      key=f"travado_{sub['id']}", help="Teste o guia e responda as perguntas abertas antes de enviar.")
+                      key=f"travado_{sub['id']}", help="Escolha quem pode assumir todas as tarefas do período." if bloqueada
+                      else "Teste o guia e responda as perguntas abertas antes de enviar.")
         c2.download_button("Baixar guia (.txt)", texto_guia(dados, sub), file_name=f"guia_{sub['id']}.txt",
                            width="stretch", icon=":material/download:")
         ui.rotulo("03", "Prévia: o que chega no WhatsApp")

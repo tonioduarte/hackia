@@ -24,6 +24,10 @@ class Api {
   static Future<Map<String, dynamic>> carga() async => (await _post('/carga', {})) as Map<String, dynamic>;
   static Future<Map<String, dynamic>> guia(Map<String, dynamic> sub) async =>
       (await _post('/guia', {'sub': sub})) as Map<String, dynamic>;
+  static Future<Map<String, dynamic>> testarGuia(Map<String, dynamic> sub) async =>
+      (await _post('/testar_guia', {'sub': sub})) as Map<String, dynamic>;
+  static Future<Map<String, dynamic>> responderLacuna(Map<String, dynamic> sub, int indice, String resposta) async =>
+      (await _post('/responder_lacuna', {'sub': sub, 'indice': indice, 'resposta': resposta})) as Map<String, dynamic>;
   static Future<String> perguntar(Map<String, dynamic> sub, String pergunta) async =>
       ((await _post('/perguntar', {'sub': sub, 'pergunta': pergunta})) as Map)['resposta'] as String;
   static Future<Map<String, dynamic>> extrair(String relato) async =>
