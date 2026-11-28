@@ -80,10 +80,11 @@
      "origem": "Sábado de manhã o João leva meu pai pra cortar o cabelo.",
      "confirmada": true, "adiada": false, "status": "coberta", "responsavel": "joao"},
 
-    {"id": "faxina_jose_sab", "titulo": "Faxina na casa do José", "pessoa_cuidada": "José",
+    {"id": "tarde_jose_sab", "titulo": "Tarde com o José: glicemia, lanche e caminhada", "pessoa_cuidada": "José",
      "de_quem": "cuidadora", "dia": "sab", "inicio": "14:00", "duracao_min": 230,
-     "informacoes": [], "quem_pode": [],
-     "origem": "Sábado à tarde eu faço a faxina na casa do meu pai.",
+     "informacoes": ["Medir a glicemia às 16h e anotar no caderno azul", "Lanche sem açúcar",
+                     "Caminhada curta com o andador no quarteirão"], "quem_pode": [],
+     "origem": "Sábado à tarde eu fico com meu pai: meço a glicemia, faço o lanche e a gente caminha um pouco.",
      "confirmada": true, "adiada": false, "status": "so_dela", "responsavel": null}
   ]
 }
