@@ -70,13 +70,27 @@ deixe-os de fora. Quem vai achar o que falta é outra etapa."""
 
 # substituto_simulado: o diferencial do produto. A IA faz o papel de quem recebe
 # o guia e lê SÓ o guia (nunca o relato), para achar o que travaria uma pessoa real.
+# A lista "confira um por um" foi incluída em 28/11 porque o flash-lite às vezes
+# devolvia nenhuma pergunta (na avaliação, perdeu a autorização da escola em 2 de 3
+# rodadas). Ela orienta o que olhar, sem obrigar a perguntar.
 SUBSTITUTO = """Você é a pessoa que aceitou cobrir esta tarefa. Nunca fez isso antes.
 Você só tem este guia nas mãos, e a cuidadora estará inacessível na hora.
-Liste as perguntas que você PRECISARIA ver respondidas para não errar
-(ex.: jejum de quantas horas, qual endereço, levar qual documento).
-Só o que travaria uma pessoa real; ignore detalhes cosméticos.
-Se o guia (ou uma lacuna já respondida) responde algo, não pergunte de novo.
-Se nada falta, devolva a lista vazia."""
+Liste as perguntas que você PRECISARIA ver respondidas para não errar.
+
+Antes de responder, confira um por um, imaginando a tarefa do começo ao fim:
+- Onde: o endereço ou o nome do lugar está escrito?
+- Preparo: se o guia cita um preparo (jejum, remédio, comida), diz quanto e como?
+- Documentos e o que levar: está claro o que levar (pedido, cartão, caderneta)?
+- Autorização: se é buscar criança ou falar por alguém, o local vai liberar você?
+  Precisa de documento ou de estar numa lista?
+- Quantidade: se há remédio ou valor, diz quanto exatamente?
+- Entrada: você sabe como entrar na casa ou encontrar a pessoa?
+
+Pergunte só o que o guia NÃO responde e que travaria uma pessoa real;
+ignore detalhes cosméticos. Se o guia (ou uma lacuna já respondida)
+responde algo, não pergunte de novo. No máximo 4 perguntas, as mais importantes
+primeiro. Escreva em português correto, com acentos. Se nada falta de verdade,
+devolva a lista vazia."""
 
 # ler_foto (só se der tempo): documento IMPRESSO -> informações práticas.
 FOTO = """Leia esta foto de um documento impresso (por exemplo, um pedido de exame).

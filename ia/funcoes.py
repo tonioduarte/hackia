@@ -24,7 +24,7 @@ from pydantic import BaseModel
 from contratos import CheckIn, Extracao, Guia, Lacuna, Pedido, Pessoa, Tarefa
 from dados import carregar_falso
 from ia import prompts, schemas
-from ia.config import ESFORCO, MODELO, PROVEDOR, modo_falso
+from ia.config import ESFORCO, LIMITE_SUBSTITUTO_S, MODELO, MODELO_GEMINI_SUBSTITUTO, PROVEDOR, modo_falso
 
 avisos: list[str] = []
 
@@ -43,7 +43,8 @@ def _cliente_api():
     return _cliente
 
 
-def _chamar(sistema: str, conteudo, formato: type[M]) -> M:
+def _chamar(sistema: str, conteudo, formato: type[M], modelo_gemini: str | None = None,
+            limite_s: int | None = None) -> M:
     """Uma chamada ao Claude com resposta validada no formato pedido.
 
     Com IA_PROVEDOR=gemini, a mesma chamada vai para o Gemini (temporário,
@@ -52,7 +53,7 @@ def _chamar(sistema: str, conteudo, formato: type[M]) -> M:
     if PROVEDOR == "gemini":
         from ia import provedor_gemini
 
-        return provedor_gemini.chamar(sistema, conteudo, formato)
+        return provedor_gemini.chamar(sistema, conteudo, formato, modelo_gemini, limite_s)
     r = _cliente_api().messages.parse(
         model=MODELO,
         max_tokens=16000,
@@ -292,7 +293,17 @@ def substituto_simulado(guia: Guia) -> list[Lacuna]:
         # Só o guia: sem relato e sem ids internos, como uma pessoa real veria.
         g = asdict(guia)
         visivel = {k: g[k] for k in ("janela", "passos", "cuidados", "checklist", "lacunas")}
-        r = _chamar(prompts.SUBSTITUTO, _json(visivel), schemas.DuvidasIA)
+        # Modelo mais forte só aqui: é o momento principal da demo (ver ia/config.py).
+        # Se ele estiver sobrecarregado, tenta o modelo padrão antes do modo falso.
+        try:
+            r = _chamar(prompts.SUBSTITUTO, _json(visivel), schemas.DuvidasIA,
+                        MODELO_GEMINI_SUBSTITUTO, LIMITE_SUBSTITUTO_S)
+        except Exception as erro:
+            if PROVEDOR != "gemini":
+                raise
+            avisos.append(f"Substituto: {MODELO_GEMINI_SUBSTITUTO} indisponível ({type(erro).__name__}); "
+                          "usando o modelo padrão.")
+            r = _chamar(prompts.SUBSTITUTO, _json(visivel), schemas.DuvidasIA)
         return {"lacunas": [{"pergunta": p, "resposta": "", "fonte": "cuidadora"} for p in r.perguntas]}
 
     return [Lacuna(**lac) for lac in _responder("substituto_simulado", real)["lacunas"]]
