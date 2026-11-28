@@ -9,6 +9,8 @@ import copy
 
 import streamlit as st
 
+from app.fichas_demo import CONTATOS_EXTRA, FICHAS
+
 DIAS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]
 DIAS_NOME = {"seg": "Segunda", "ter": "Terça", "qua": "Quarta", "qui": "Quinta",
              "sex": "Sexta", "sab": "Sábado", "dom": "Domingo"}
@@ -62,7 +64,7 @@ DEMO = {
         {
             "id": "leo", "nome": "Léo", "relacao": "Filho", "idade": 7,
             "cor": "#D6D3C8", "texto": "#2A2A24",
-            "condicoes": ["Asma leve"],
+            "condicoes": ["Autismo (TEA, nível 1)", "Seletividade alimentar", "Hiperfoco em dinossauros", "Asma leve"],
             "alergias": ["Amendoim"],
             "remedios": [
                 {"nome": "Salbutamol spray", "dose": "2 jatos", "horarios": [],
@@ -72,6 +74,9 @@ DEMO = {
                 "Escola EMEF Jardim; sai ao meio-dia.",
                 "Podem buscar na escola: Ana e João (já autorizados).",
                 "Nada com amendoim no lanche.",
+                "Avisar antes de qualquer mudança; quadro de rotina na geladeira.",
+                "Em crise: lugar calmo, abafador de ruído e o dinossauro Rex.",
+                "Só come alimentos separados no prato azul; não forçar.",
             ],
             "contatos": [{"nome": "Secretaria da EMEF Jardim", "telefone": "1122221111"}],
         },
@@ -89,6 +94,10 @@ DEMO = {
          "fim": "09:30", "detalhes": "Jejum de 8 horas: nada depois da meia-noite. Levar pedido médico."},
         {"id": "r6", "pessoa": "leo", "titulo": "Natação", "dias": ["sab"], "inicio": "10:00", "fim": "11:00",
          "detalhes": "Levar a bombinha."},
+        {"id": "r8", "pessoa": "leo", "titulo": "Terapia ocupacional", "dias": ["qua"], "inicio": "16:00",
+         "fim": "17:00", "detalhes": "Clínica Crescer. Levar o abafador."},
+        {"id": "r9", "pessoa": "leo", "titulo": "Fonoaudiologia", "dias": ["sex"], "inicio": "15:00",
+         "fim": "15:45", "detalhes": "Clínica Crescer."},
         {"id": "r7", "pessoa": "jose", "titulo": "Caminhada curta", "dias": ["seg", "qua", "sex"],
          "inicio": "17:00", "fim": "17:30", "detalhes": "Com o andador, na rua de casa."},
     ],
@@ -104,6 +113,10 @@ DEMO = {
     "notificacoes": {"remedios": True, "compromissos": True, "resumo": False},
     "dados_hoje": [],
 }
+
+for _p in DEMO["pessoas"]:
+    _p["ficha"] = FICHAS.get(_p["id"], [])
+    _p["contatos"] += CONTATOS_EXTRA.get(_p["id"], [])
 
 
 def db() -> dict:

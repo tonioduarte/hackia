@@ -65,6 +65,21 @@ def formatar_tel(t: str) -> str:
     return f"({d[:2]}) {d[2:-4]}-{d[-4:]}" if len(d) >= 10 else d
 
 
+_TEMAS_FICHA = [
+    (r"asma|chiado|falta de ar|tosse", "asma"),
+    (r"crise|nervos|agitad|chor|birra|acalm|surt", "crise"),
+    (r"come|comida|almoc|janta|lanche|aliment|fome|prato", "aliment"),
+    (r"dorm|sono|deitar|noite", "sono"),
+    (r"gosta|brincar|interesse|hiperfoco|dinoss|distrair", "hiperfoco"),
+    (r"gosta|brincar|distrair|preferenc", "preferenc"),
+    (r"barulho|sensorial|abafador", "sensorial"),
+    (r"falar|comunic|conversar|entend", "comunic"),
+    (r"andar|cadeira|transfer|queda|posicao", "mobilidade"),
+    (r"sonda|cateter|bexiga|xixi|banheiro", "bexiga"),
+    (r"documento|cartao do sus|laudo|receita", "identific"),
+]
+
+
 def responder(dados: dict, sub: dict, pergunta: str) -> str:
     q = _norm(pergunta)
     alvo = [p for p in pessoas_da(dados, sub) if _norm(p["nome"]) in q] or pessoas_da(dados, sub)
@@ -97,6 +112,12 @@ def responder(dados: dict, sub: dict, pergunta: str) -> str:
         return "\n".join(partes) + fonte
     if re.search(r"condic|doenc|diagnost|problema|o que ele tem|o que ela tem|saude|deficien", q):
         return "\n".join(f"• {p['nome']}: {', '.join(p['condicoes'])}" for p in alvo) + fonte
+    for padrao, chave in _TEMAS_FICHA:
+        if re.search(padrao, q):
+            achados = [f"{p['nome']} · {s['titulo']}:\n" + "\n".join(f"• {i}" for i in s["itens"])
+                       for p in alvo for s in p.get("ficha", []) if chave in _norm(s["titulo"])]
+            if achados:
+                return "\n\n".join(achados) + fonte
     if re.search(r"horario|rotina|agenda|fazer|agora|proxim|hoje|que horas|compromisso|programa", q):
         evs = [e for e in agenda_da(dados, sub) if e["pessoa"] in {p["id"] for p in alvo}]
         linhas = [f"• {e['inicio']} {e['titulo']} ({pessoa(dados, e['pessoa'])['nome']}). {e['detalhes']}"

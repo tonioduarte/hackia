@@ -2,7 +2,7 @@ from html import escape
 
 import streamlit as st
 
-from app import ui
+from app import ficha, ui
 from app.estado import db
 from app.guia import formatar_tel
 
@@ -37,6 +37,12 @@ def _ficha(p: dict) -> None:
             ui.rotulo("04", "Contatos de saúde")
             for c in p["contatos"]:
                 st.markdown(f"**{c['nome']}**  \n{formatar_tel(c['telefone'])}")
+    st.download_button("Baixar ficha completa (.docx)", ficha.docx(db(), p), file_name=f"ficha_{p['id']}.docx",
+                       mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                       key=f"docx_{p['id']}", icon=":material/description:")
+    with st.expander("Ficha detalhada"):
+        for s in p.get("ficha", []):
+            st.markdown(f"**{s['titulo']}**\n" + "\n".join(f"- {i}" for i in s["itens"]))
     with st.expander("Editar ficha"):
         with st.form(f"editar_{p['id']}", border=False):
             cond = st.text_input("Condições (separe por vírgula)", ", ".join(p["condicoes"]))

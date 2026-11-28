@@ -4,8 +4,33 @@ from html import escape
 import streamlit as st
 
 from app import ui
+from app import ficha
 from app.agenda import eventos
 from app.estado import DIAS, DIAS_NOME, db, pessoa
+
+
+@st.dialog("Ficha completa", width="large")
+def _ficha_completa(pid: str) -> None:
+    dados = db()
+    p = pessoa(dados, pid)
+    st.html(f'<h2 class="qa-titulo" style="font-size:2.1rem">{ui.bolinha(p["cor"])}{escape(p["nome"])}</h2>'
+            f'<p class="qa-sub">{escape(p["relacao"])} · {p["idade"]} anos</p>'
+            f'<div style="margin-top:8px">{ui.chips(p["condicoes"])}{ui.chips(p["alergias"], "alergia")}</div>')
+    c1, c2 = st.columns(2)
+    c1.download_button("Baixar em Word (.docx)", ficha.docx(dados, p), file_name=f"ficha_{p['id']}.docx",
+                       mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                       type="primary", width="stretch", icon=":material/description:")
+    c2.download_button("Baixar em texto (.md)", ficha.markdown(dados, p), file_name=f"ficha_{p['id']}.md",
+                       width="stretch", icon=":material/download:")
+    for nome, itens in ficha.secoes(dados, p):
+        with st.container(border=True, key=f"card_f_{pid}_{nome[:12]}"):
+            ui.rotulo("", nome)
+            classe = "qa-chip alergia" if nome == "ALERGIAS" else ""
+            if classe:
+                st.html(ui.chips(itens, "alergia"))
+            else:
+                st.markdown("\n".join(f"- {i}" for i in itens))
+    st.caption(ficha.AVISO)
 
 
 def pagina() -> None:
@@ -31,11 +56,13 @@ def pagina() -> None:
         ui.rotulo("01", "Quem você cuida")
         for p in dados["pessoas"]:
             with st.container(border=True, key=f"card_p_{p['id']}"):
-                st.html(f'<div style="display:flex;justify-content:space-between;align-items:baseline">'
-                        f'<div style="font-family:Cormorant Garamond,serif;font-size:1.6rem;font-weight:600">'
-                        f'{ui.bolinha(p["cor"])}{escape(p["nome"])}</div>'
-                        f'<div style="color:#6B7069;font-size:.85rem">{escape(p["relacao"])} · {p["idade"]} anos</div></div>'
-                        f'<div style="margin-top:8px">{ui.chips(p["condicoes"])}{ui.chips(p["alergias"], "alergia")}</div>')
+                n, info = st.columns([1, 1], vertical_alignment="center")
+                if n.button(p["nome"], key=f"nome_{p['id']}", type="tertiary", icon=":material/open_in_full:",
+                            help="Abrir ficha completa"):
+                    _ficha_completa(p["id"])
+                info.html(f'<div style="text-align:right;color:#6B7069;font-size:.85rem">'
+                          f'{escape(p["relacao"])} · {p["idade"]} anos</div>')
+                st.html(f'<div>{ui.chips(p["condicoes"])}{ui.chips(p["alergias"], "alergia")}</div>')
         if acabando:
             st.warning("Remédio acabando: " + ", ".join(acabando), icon=":material/medication:")
     with dir_:
