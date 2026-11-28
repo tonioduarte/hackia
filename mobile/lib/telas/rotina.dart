@@ -19,12 +19,14 @@ class _RotinaTelaState extends State<RotinaTela> {
   String _dia = hoje();
   String? _quem;
 
-  Future<void> _novo() async {
+  Future<void> _novo([Map<String, dynamic>? item]) async {
     if (estado.pessoas.isEmpty) return aviso(context, 'Cadastre alguém na aba Pessoas primeiro.');
-    final titulo = TextEditingController(), detalhes = TextEditingController();
-    String pessoa = estado.pessoas.first['id'] as String, ini = '08:00', fim = '09:00';
-    final escolhidos = {_dia};
-    await folha(context, 'Novo compromisso', [
+    final titulo = TextEditingController(text: item?['titulo'] as String?);
+    final detalhes = TextEditingController(text: item?['detalhes'] as String?);
+    String pessoa = item?['pessoa'] as String? ?? _quem ?? estado.pessoas.first['id'] as String;
+    String ini = item?['inicio'] as String? ?? '08:00', fim = item?['fim'] as String? ?? '09:00';
+    final escolhidos = item == null ? {_dia} : textos(item['dias']).toSet();
+    await folha(context, item == null ? 'Novo compromisso' : 'Editar compromisso', [
       campo(titulo, 'O quê', dica: 'Consulta, terapia, escola…'),
       StatefulBuilder(
         builder: (c, set) => Column(
@@ -69,8 +71,8 @@ class _RotinaTelaState extends State<RotinaTela> {
           onPressed: () {
             if (titulo.text.trim().isEmpty || escolhidos.isEmpty) return aviso(c, 'Preencha o quê e os dias.');
             if (minutos(fim) <= minutos(ini)) return aviso(c, 'O fim precisa ser depois do início.');
-            estado.rotina.add({
-              'id': estado.novoId('r', estado.rotina),
+            final novo = {
+              'id': item?['id'] ?? estado.novoId('r', estado.rotina),
               'pessoa': pessoa,
               'titulo': titulo.text.trim(),
               'dias': [
@@ -80,13 +82,15 @@ class _RotinaTelaState extends State<RotinaTela> {
               'inicio': ini,
               'fim': fim,
               'detalhes': detalhes.text.trim(),
-            });
+            };
+            item == null ? estado.rotina.add(novo) : item.addAll(novo);
             estado.salvar();
             Navigator.of(c).pop();
           },
-          child: const Text('Adicionar'),
+          child: Text(item == null ? 'Adicionar' : 'Salvar'),
         ),
       ),
+      if (item != null) botaoRemover('Remover "${item['titulo']}"?', () => estado.rotina.remove(item)),
     ]);
   }
 
@@ -297,6 +301,12 @@ class _RotinaTelaState extends State<RotinaTela> {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: GestureDetector(
+                onTap: remedio
+                    ? null
+                    : () {
+                        final item = estado.rotina.where((r) => r['id'] == e['id']).firstOrNull;
+                        if (item != null) _novo(item);
+                      },
                 onLongPress: remedio ? null : () => _remover(e),
                 child: Cartao(
                   padding: 14,
@@ -410,6 +420,15 @@ class _RelatoTelaState extends State<RelatoTela> with SingleTickerProviderStateM
       final r = await Api.extrair(_texto.text);
       _itens = (r['itens'] as List).cast<Map<String, dynamic>>();
       _perguntas = textos(r['perguntas']);
+      if (r['fonte'] == 'leitor' && mounted) {
+        aviso(
+          context,
+          'IA indisponível agora: usei o leitor simples (dia, horário e nome). Confira antes de adicionar.',
+        );
+      }
+      if (_itens.isEmpty && _perguntas.isEmpty && mounted) {
+        aviso(context, 'Não achei dia e horário no relato. Tente algo como "terça às 14h dentista da minha mãe".');
+      }
       _marcados
         ..clear()
         ..addAll(List.generate(_itens.length, (i) => i));

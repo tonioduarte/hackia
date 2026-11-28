@@ -12,11 +12,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const dias = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
 const diasNome = {
-  'seg': 'Segunda', 'ter': 'Terça', 'qua': 'Quarta', 'qui': 'Quinta',
-  'sex': 'Sexta', 'sab': 'Sábado', 'dom': 'Domingo',
+  'seg': 'Segunda',
+  'ter': 'Terça',
+  'qua': 'Quarta',
+  'qui': 'Quinta',
+  'sex': 'Sexta',
+  'sab': 'Sábado',
+  'dom': 'Domingo',
 };
 const coresPessoa = [
-  ['#0F5132', '#FAF9F4'], ['#B7D9C1', '#0F3D26'], ['#D6D3C8', '#2A2A24'], ['#5E8C6A', '#FAF9F4'],
+  ['#0F5132', '#FAF9F4'],
+  ['#B7D9C1', '#0F3D26'],
+  ['#D6D3C8', '#2A2A24'],
+  ['#5E8C6A', '#FAF9F4'],
 ];
 
 String hoje() => dias[DateTime.now().weekday - 1];
@@ -81,9 +89,13 @@ class Estado extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? criarConta(
-      {required String nome, required String email, required String telefone, required String senha,
-      required bool exemplo}) {
+  String? criarConta({
+    required String nome,
+    required String email,
+    required String telefone,
+    required String senha,
+    required bool exemplo,
+  }) {
     email = email.trim().toLowerCase();
     if (nome.trim().isEmpty) return 'Informe seu nome.';
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return 'E-mail inválido.';
@@ -98,8 +110,13 @@ class Estado extends ChangeNotifier {
     final d = exemplo
         ? _copiaDemo()
         : <String, dynamic>{
-            'cuidadora': <String, dynamic>{}, 'pessoas': [], 'rotina': [], 'contatos': [], 'substituicoes': [],
-            'notificacoes': {'remedios': true, 'compromissos': true, 'resumo': false}, 'dados_hoje': [],
+            'cuidadora': <String, dynamic>{},
+            'pessoas': [],
+            'rotina': [],
+            'contatos': [],
+            'substituicoes': [],
+            'notificacoes': {'remedios': true, 'compromissos': true, 'resumo': false},
+            'dados_hoje': [],
           };
     (d['cuidadora'] as Map<String, dynamic>).addAll({'nome': nome.trim(), 'telefone': tel});
     _prefs.setString('dados_$email', jsonEncode(d));
@@ -162,8 +179,16 @@ class Estado extends ChangeNotifier {
     final evs = <Map<String, dynamic>>[];
     for (final r in rotina) {
       for (final d in textos(r['dias'])) {
-        evs.add({'dia': d, 'inicio': r['inicio'], 'fim': r['fim'], 'titulo': r['titulo'], 'pessoa': r['pessoa'],
-          'tipo': 'rotina', 'detalhes': r['detalhes'] ?? '', 'id': r['id']});
+        evs.add({
+          'dia': d,
+          'inicio': r['inicio'],
+          'fim': r['fim'],
+          'titulo': r['titulo'],
+          'pessoa': r['pessoa'],
+          'tipo': 'rotina',
+          'detalhes': r['detalhes'] ?? '',
+          'id': r['id'],
+        });
       }
     }
     for (final p in pessoas) {
@@ -175,10 +200,15 @@ class Estado extends ChangeNotifier {
       }
       porHora.forEach((h, rems) {
         for (final d in dias) {
-          evs.add({'dia': d, 'inicio': h, 'fim': hhmm(minutos(h) + 20),
+          evs.add({
+            'dia': d,
+            'inicio': h,
+            'fim': hhmm(minutos(h) + 20),
             'titulo': 'Remédios: ${rems.map((r) => (r['nome'] as String).split(' ').first).join(', ')}',
-            'pessoa': p['id'], 'tipo': 'remedio',
-            'detalhes': rems.map((r) => '${r['nome']}: ${r['dose']}').join('; ')});
+            'pessoa': p['id'],
+            'tipo': 'remedio',
+            'detalhes': rems.map((r) => '${r['nome']}: ${r['dose']}').join('; '),
+          });
         }
       });
     }
@@ -190,8 +220,10 @@ class Estado extends ChangeNotifier {
     return lista;
   }
 
-  int get dosesPorDia => pessoas.fold(0,
-      (s, p) => s + (p['remedios'] as List).fold<int>(0, (t, r) => t + textos((r as Map)['horarios']).length));
+  int get dosesPorDia => pessoas.fold(
+    0,
+    (s, p) => s + (p['remedios'] as List).fold<int>(0, (t, r) => t + textos((r as Map)['horarios']).length),
+  );
 
   String fichaTexto(Map<String, dynamic> p) {
     final b = StringBuffer()
@@ -211,18 +243,18 @@ class Estado extends ChangeNotifier {
     secao('Alergias', textos(p['alergias']));
     secao('Remédios', [
       for (final r in (p['remedios'] as List).cast<Map<String, dynamic>>())
-        '${r['nome']}, ${r['dose']} (${textos(r['horarios']).isEmpty ? 'só quando precisar' : textos(r['horarios']).join(', ')}). ${r['como']}'
+        '${r['nome']}, ${r['dose']} (${textos(r['horarios']).isEmpty ? 'só quando precisar' : textos(r['horarios']).join(', ')}). ${r['como']}',
     ]);
     secao('Rotina', [
       for (final r in rotina.where((r) => r['pessoa'] == p['id']))
-        '${r['titulo']}: ${textos(r['dias']).map((d) => diasNome[d]).join(', ')}, ${r['inicio']}–${r['fim']}. ${r['detalhes'] ?? ''}'
+        '${r['titulo']}: ${textos(r['dias']).map((d) => diasNome[d]).join(', ')}, ${r['inicio']}–${r['fim']}. ${r['detalhes'] ?? ''}',
     ]);
     secao('Cuidados importantes', textos(p['cuidados']));
     for (final s in (p['ficha'] as List? ?? []).cast<Map<String, dynamic>>()) {
       secao(s['titulo'] as String, textos(s['itens']));
     }
     secao('Contatos', [
-      for (final c in (p['contatos'] as List).cast<Map<String, dynamic>>()) '${c['nome']}: ${c['telefone']}'
+      for (final c in (p['contatos'] as List).cast<Map<String, dynamic>>()) '${c['nome']}: ${c['telefone']}',
     ]);
     b.writeln('Gerado pelo cuidAI. Dados fictícios; não substitui orientação médica.');
     return b.toString();

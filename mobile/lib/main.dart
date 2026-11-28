@@ -17,20 +17,18 @@ class CuidAI extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'cuidAI',
-        debugShowCheckedModeBanner: false,
-        theme: tema(),
-        builder: (_, child) => Moldura(child: child!),
-        home: ListenableBuilder(
-          listenable: estado,
-          builder: (_, _) => AnimatedSwitcher(
-            duration: const Duration(milliseconds: 550),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            child: estado.usuario == null
-                ? const BoasVindas(key: ValueKey('fora'))
-                : const Shell(key: ValueKey('dentro')),
-          ),
-        ),
-      );
+    title: 'cuidAI',
+    debugShowCheckedModeBanner: false,
+    theme: tema(),
+    builder: (_, child) => Moldura(child: child!),
+    home: ListenableBuilder(
+      listenable: estado,
+      builder: (_, _) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 550),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: estado.usuario == null ? const BoasVindas(key: ValueKey('fora')) : const Shell(key: ValueKey('dentro')),
+      ),
+    ),
+  );
 }

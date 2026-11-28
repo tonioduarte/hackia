@@ -24,7 +24,10 @@ class Entrada extends StatelessWidget {
       duration: Duration(milliseconds: total),
       curve: Interval(atraso / total, 1, curve: Curves.easeOutCubic),
       child: child,
-      builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 18 * (1 - v)), child: c)),
+      builder: (_, v, c) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, 18 * (1 - v)), child: c),
+      ),
     );
   }
 }
@@ -41,7 +44,10 @@ class Flutua extends StatefulWidget {
 }
 
 class _FlutuaState extends State<Flutua> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: Duration(seconds: widget.segundos))..repeat(reverse: true);
+  late final _c = AnimationController(
+    vsync: this,
+    duration: Duration(seconds: widget.segundos),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -55,8 +61,8 @@ class _FlutuaState extends State<Flutua> with SingleTickerProviderStateMixin {
     return AnimatedBuilder(
       animation: _c,
       child: widget.child,
-      builder: (_, c) => Transform.translate(
-          offset: Offset(0, -widget.altura * Curves.easeInOut.transform(_c.value)), child: c),
+      builder: (_, c) =>
+          Transform.translate(offset: Offset(0, -widget.altura * Curves.easeInOut.transform(_c.value)), child: c),
     );
   }
 }
@@ -90,7 +96,9 @@ class _CartaoState extends State<Cartao> {
           color: widget.cor,
           borderRadius: raio,
           border: Border.all(color: widget.borda ?? Cor.linha.withValues(alpha: .7)),
-          boxShadow: [BoxShadow(color: Cor.floresta.withValues(alpha: .06), blurRadius: 18, offset: const Offset(0, 6))],
+          boxShadow: [
+            BoxShadow(color: Cor.floresta.withValues(alpha: .06), blurRadius: 18, offset: const Offset(0, 6)),
+          ],
         ),
         child: Material(
           color: Colors.transparent,
@@ -116,9 +124,12 @@ class Rotulo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 26, bottom: 12),
-        child: Text(texto.toUpperCase(), style: sans(11.5, cor: cor, peso: FontWeight.w600).copyWith(letterSpacing: 1.6)),
-      );
+    padding: const EdgeInsets.only(top: 26, bottom: 12),
+    child: Text(
+      texto.toUpperCase(),
+      style: sans(11.5, cor: cor, peso: FontWeight.w600).copyWith(letterSpacing: 1.6),
+    ),
+  );
 }
 
 class Marca extends StatelessWidget {
@@ -127,10 +138,20 @@ class Marca extends StatelessWidget {
   final bool claro;
 
   @override
-  Widget build(BuildContext context) => Text.rich(TextSpan(children: [
-        TextSpan(text: 'cuid', style: serif(tamanho, cor: claro ? Cor.marfim : Cor.tinta)),
-        TextSpan(text: 'AI', style: serif(tamanho, cor: claro ? Cor.menta : Cor.floresta, peso: FontWeight.w700)),
-      ]));
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: 'cuid',
+          style: serif(tamanho, cor: claro ? Cor.marfim : Cor.tinta),
+        ),
+        TextSpan(
+          text: 'AI',
+          style: serif(tamanho, cor: claro ? Cor.menta : Cor.floresta, peso: FontWeight.w700),
+        ),
+      ],
+    ),
+  );
 }
 
 class Titulo extends StatelessWidget {
@@ -140,18 +161,24 @@ class Titulo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 4),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    padding: const EdgeInsets.only(top: 8, bottom: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(titulo, style: serif(34)),
               const SizedBox(height: 6),
               Text(sub, style: sans(14.5, cor: Cor.suave, altura: 1.4)),
-            ]),
+            ],
           ),
-          ?acao,
-        ]),
-      );
+        ),
+        ?acao,
+      ],
+    ),
+  );
 }
 
 class Etiqueta extends StatelessWidget {
@@ -162,16 +189,28 @@ class Etiqueta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-            color: fundo ?? (alerta ? Cor.alertaFundo : Cor.mentaClara), borderRadius: BorderRadius.circular(99)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (alerta) ...[const Icon(Icons.warning_amber_rounded, size: 14, color: Cor.alerta), const SizedBox(width: 4)],
-          Flexible(
-              child: Text(texto,
-                  style: sans(12.5, cor: cor ?? (alerta ? Cor.alerta : Cor.tinta), peso: alerta ? FontWeight.w600 : FontWeight.w500))),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: fundo ?? (alerta ? Cor.alertaFundo : Cor.mentaClara),
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (alerta) ...[const Icon(Icons.warning_amber_rounded, size: 14, color: Cor.alerta), const SizedBox(width: 4)],
+        Flexible(
+          child: Text(
+            texto,
+            style: sans(
+              12.5,
+              cor: cor ?? (alerta ? Cor.alerta : Cor.tinta),
+              peso: alerta ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class AvatarPessoa extends StatelessWidget {
@@ -181,16 +220,18 @@ class AvatarPessoa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Hero(
-        tag: 'avatar_${p['id']}',
-        child: Container(
-          width: tamanho,
-          height: tamanho,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: corHex(p['cor'] as String?), shape: BoxShape.circle),
-          child: Text((p['nome'] as String).characters.first,
-              style: serif(tamanho * .5, cor: corHex(p['texto'] as String?, Cor.marfim), peso: FontWeight.w700)),
-        ),
-      );
+    tag: 'avatar_${p['id']}',
+    child: Container(
+      width: tamanho,
+      height: tamanho,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: corHex(p['cor'] as String?), shape: BoxShape.circle),
+      child: Text(
+        (p['nome'] as String).characters.first,
+        style: serif(tamanho * .5, cor: corHex(p['texto'] as String?, Cor.marfim), peso: FontWeight.w700),
+      ),
+    ),
+  );
 }
 
 class Apoio extends StatelessWidget {
@@ -198,20 +239,24 @@ class Apoio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 8),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: Cor.mentaClara, borderRadius: BorderRadius.circular(22)),
-          child: Row(children: [
-            const Icon(Icons.spa_outlined, color: Cor.floresta),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text('Você não precisa passar por isso sozinha. CVV 188 (24 h) · SAMU 192 · UBS ou CRAS do seu bairro.\nDados fictícios. Não é orientação médica.',
-                  style: sans(12.5, cor: Cor.floresta, altura: 1.45)),
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: Cor.mentaClara, borderRadius: BorderRadius.circular(22)),
+      child: Row(
+        children: [
+          const Icon(Icons.spa_outlined, color: Cor.floresta),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              'Você não precisa passar por isso sozinha. CVV 188 (24 h) · SAMU 192 · UBS ou CRAS do seu bairro.\nDados fictícios. Não é orientação médica.',
+              style: sans(12.5, cor: Cor.floresta, altura: 1.45),
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class Vazio extends StatelessWidget {
@@ -221,13 +266,19 @@ class Vazio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 36),
-        child: Column(children: [
-          Icon(icone, size: 40, color: Cor.pedra),
-          const SizedBox(height: 10),
-          Text(texto, textAlign: TextAlign.center, style: sans(14, cor: Cor.suave, altura: 1.4)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 36),
+    child: Column(
+      children: [
+        Icon(icone, size: 40, color: Cor.pedra),
+        const SizedBox(height: 10),
+        Text(
+          texto,
+          textAlign: TextAlign.center,
+          style: sans(14, cor: Cor.suave, altura: 1.4),
+        ),
+      ],
+    ),
+  );
 }
 
 void aviso(BuildContext context, String texto) {
@@ -238,27 +289,68 @@ void aviso(BuildContext context, String texto) {
 
 /// Folha inferior padrão para formulários.
 Future<T?> folha<T>(BuildContext context, String titulo, List<Widget> campos) => showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => Padding(
-        padding: EdgeInsets.fromLTRB(22, 0, 22, MediaQuery.of(c).viewInsets.bottom + 24),
-        child: SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Text(titulo, style: serif(28)),
-            const SizedBox(height: 16),
-            for (final w in campos) Padding(padding: const EdgeInsets.only(bottom: 12), child: w),
-          ]),
-        ),
+  context: context,
+  isScrollControlled: true,
+  builder: (c) => Padding(
+    padding: EdgeInsets.fromLTRB(22, 0, 22, MediaQuery.of(c).viewInsets.bottom + 24),
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(titulo, style: serif(28)),
+          const SizedBox(height: 16),
+          for (final w in campos) Padding(padding: const EdgeInsets.only(bottom: 12), child: w),
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 Widget campo(TextEditingController c, String rotulo, {String? dica, TextInputType? teclado, int linhas = 1}) =>
     TextField(
-        controller: c,
-        keyboardType: teclado,
-        maxLines: linhas,
-        decoration: InputDecoration(labelText: rotulo, hintText: dica));
+      controller: c,
+      keyboardType: teclado,
+      maxLines: linhas,
+      decoration: InputDecoration(labelText: rotulo, hintText: dica),
+    );
 
 List<String> separar(String t) => t.split(',').map((x) => x.trim()).where((x) => x.isNotEmpty).toList();
 
 String nomePessoa(String? id) => estado.pessoa(id)?['nome'] as String? ?? '';
+
+Future<bool> confirmar(BuildContext context, String titulo, [String texto = '']) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: Cor.marfim,
+        title: Text(titulo, style: serif(24)),
+        content: texto.isEmpty ? null : Text(texto),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Cor.alerta),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Remover'),
+          ),
+        ],
+      ),
+    ) ==
+    true;
+
+/// Botão "Remover" das folhas de edição: confirma, executa e fecha a folha.
+Widget botaoRemover(String titulo, VoidCallback remover) => Builder(
+  builder: (c) => TextButton.icon(
+    style: TextButton.styleFrom(foregroundColor: Cor.alerta),
+    onPressed: () async {
+      if (!await confirmar(c, titulo)) return;
+      remover();
+      estado.salvar();
+      if (c.mounted) Navigator.of(c).pop();
+    },
+    icon: const Icon(Icons.delete_outline),
+    label: const Text('Remover'),
+  ),
+);
+
+List<String> linhas(String t) => t.split('\n').map((x) => x.trim()).where((x) => x.isNotEmpty).toList();

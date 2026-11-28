@@ -21,7 +21,8 @@ from app.agenda import hhmm, minutos
 from app.estado import DEMO, DIAS
 from app.ficha import markdown as ficha_markdown
 from contratos import para_dict
-from ia import extrair_tarefas
+from api import leitor
+from ia import extrair_tarefas, funcoes as ia_funcoes, modo_falso
 
 app = FastAPI(title="cuidAI API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -83,19 +84,38 @@ def _id_pessoa(dados: dict, nome: str) -> str | None:
                  if guia._norm(p["nome"]) in alvo or alvo in guia._norm(p["nome"])), None)
 
 
+def _contexto(dados: dict) -> str:
+    quem = "; ".join(f"{p['nome']} ({p.get('relacao', '')}, {p.get('idade', '')} anos)" for p in dados["pessoas"])
+    return f"Pessoas de quem eu cuido: {quem}.\n\n" if quem else ""
+
+
 @api.post("/extrair")
 def extrair(req: Relato) -> dict:
-    """Relato (texto ou áudio transcrito no celular) -> itens de rotina para a grade."""
-    ex = extrair_tarefas(req.relato)
+    """Relato -> itens de rotina. Usa a IA; sem IA (modo falso, sem chave ou falha), o leitor simples."""
+    demo = {p["id"] for p in req.dados["pessoas"]} == {p["id"] for p in DEMO["pessoas"]}
+    avisos = len(ia_funcoes.avisos)
+    ex = None if (modo_falso() and not demo) else extrair_tarefas(_contexto(req.dados) + req.relato)
+    if ex is None or (len(ia_funcoes.avisos) > avisos and not demo):
+        itens, perguntas = leitor.ler(req.relato, req.dados["pessoas"])
+        for it in itens:
+            it["fim"] = hhmm(minutos(it["inicio"]) + 60)
+        return {"itens": itens, "perguntas": perguntas, "fonte": "leitor"}
     itens = []
     for t in ex.tarefas:
         pid = _id_pessoa(req.dados, t.pessoa_cuidada)
         if not pid or t.dia not in DIAS or not t.inicio or not re.fullmatch(r"\d\d:\d\d", t.inicio):
             continue
-        itens.append({"id": t.id, "pessoa": pid, "titulo": t.titulo, "dias": [t.dia], "inicio": t.inicio,
-                      "fim": hhmm(minutos(t.inicio) + max(t.duracao_min, 15)),
-                      "detalhes": "; ".join(t.informacoes), "origem": t.origem})
-    return {"itens": itens, "perguntas": ex.perguntas}
+        itens.append({
+            "id": t.id,
+            "pessoa": pid,
+            "titulo": t.titulo,
+            "dias": [t.dia],
+            "inicio": t.inicio,
+            "fim": hhmm(minutos(t.inicio) + max(t.duracao_min, 15)),
+            "detalhes": "; ".join(t.informacoes),
+            "origem": t.origem,
+        })
+    return {"itens": itens, "perguntas": ex.perguntas, "fonte": "ia"}
 
 
 @api.post("/ics", response_class=PlainTextResponse)

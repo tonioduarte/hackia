@@ -15,14 +15,14 @@ class Cor {
   static const alertaFundo = Color(0xFFF5E4E2);
 }
 
-TextStyle serif(double tamanho,
-        {Color cor = Cor.tinta, FontWeight peso = FontWeight.w600, bool italico = false}) =>
+TextStyle serif(double tamanho, {Color cor = Cor.tinta, FontWeight peso = FontWeight.w600, bool italico = false}) =>
     GoogleFonts.cormorant(
-        fontSize: tamanho,
-        color: cor,
-        fontWeight: peso,
-        fontStyle: italico ? FontStyle.italic : FontStyle.normal,
-        height: 1.1);
+      fontSize: tamanho,
+      color: cor,
+      fontWeight: peso,
+      fontStyle: italico ? FontStyle.italic : FontStyle.normal,
+      height: 1.1,
+    );
 
 TextStyle sans(double tamanho, {Color cor = Cor.tinta, FontWeight peso = FontWeight.w400, double? altura}) =>
     GoogleFonts.inter(fontSize: tamanho, color: cor, fontWeight: peso, height: altura);
@@ -35,8 +35,13 @@ class TransicaoSuave extends PageTransitionsBuilder {
   Duration get transitionDuration => const Duration(milliseconds: 420);
 
   @override
-  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     final entrada = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
     final saida = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
     return FadeTransition(
@@ -53,65 +58,90 @@ ThemeData tema() {
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
-        seedColor: Cor.floresta, primary: Cor.floresta, secondary: Cor.menta, surface: Cor.marfim, onSurface: Cor.tinta),
+      seedColor: Cor.floresta,
+      primary: Cor.floresta,
+      secondary: Cor.menta,
+      surface: Cor.marfim,
+      onSurface: Cor.tinta,
+    ),
   );
   final botao = GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 15);
   return base.copyWith(
     scaffoldBackgroundColor: Cor.marfim,
     textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(bodyColor: Cor.tinta, displayColor: Cor.tinta),
-    pageTransitionsTheme:
-        PageTransitionsTheme(builders: {for (final p in TargetPlatform.values) p: const TransicaoSuave()}),
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {for (final p in TargetPlatform.values) p: const TransicaoSuave()},
+    ),
     appBarTheme: AppBarTheme(
-        backgroundColor: Cor.marfim,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: Cor.tinta,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: serif(26)),
+      backgroundColor: Cor.marfim,
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: Cor.tinta,
+      elevation: 0,
+      centerTitle: false,
+      titleTextStyle: serif(26),
+    ),
     filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-            backgroundColor: Cor.floresta,
-            foregroundColor: Cor.marfim,
-            minimumSize: const Size(48, 52),
-            shape: const StadiumBorder(),
-            textStyle: botao)),
+      style: FilledButton.styleFrom(
+        backgroundColor: Cor.floresta,
+        foregroundColor: Cor.marfim,
+        minimumSize: const Size(48, 52),
+        shape: const StadiumBorder(),
+        textStyle: botao,
+      ),
+    ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-            foregroundColor: Cor.floresta,
-            minimumSize: const Size(48, 52),
-            shape: const StadiumBorder(),
-            side: const BorderSide(color: Cor.pedra),
-            textStyle: botao)),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Cor.floresta,
+        minimumSize: const Size(48, 52),
+        shape: const StadiumBorder(),
+        side: const BorderSide(color: Cor.pedra),
+        textStyle: botao,
+      ),
+    ),
     textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: Cor.floresta, textStyle: botao, minimumSize: const Size(44, 44))),
+      style: TextButton.styleFrom(foregroundColor: Cor.floresta, textStyle: botao, minimumSize: const Size(44, 44)),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Cor.linha)),
-      enabledBorder:
-          OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Cor.linha)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Cor.linha),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Cor.linha),
+      ),
       focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Cor.floresta, width: 1.5)),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Cor.floresta, width: 1.5),
+      ),
     ),
     chipTheme: ChipThemeData(
-        backgroundColor: Cor.mentaClara,
-        selectedColor: Cor.menta,
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
-        labelStyle: sans(13)),
+      backgroundColor: Cor.mentaClara,
+      selectedColor: Cor.menta,
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      labelStyle: sans(13),
+    ),
     navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: Cor.menta,
-        height: 70,
-        labelTextStyle: WidgetStatePropertyAll(sans(12, peso: FontWeight.w500))),
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: Cor.menta,
+      height: 70,
+      labelTextStyle: WidgetStatePropertyAll(sans(12, peso: FontWeight.w500)),
+    ),
     snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Cor.tinta,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Cor.tinta,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
     bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Cor.marfim, surfaceTintColor: Colors.transparent, showDragHandle: true),
+      backgroundColor: Cor.marfim,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+    ),
     dividerTheme: const DividerThemeData(color: Cor.linha, space: 1),
   );
 }

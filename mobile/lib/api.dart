@@ -10,8 +10,11 @@ class Api {
 
   static Future<dynamic> _post(String caminho, Map<String, dynamic> corpo, {bool texto = false}) async {
     final r = await http
-        .post(Uri.parse('${estado.apiUrl}$caminho'),
-            headers: {'Content-Type': 'application/json'}, body: jsonEncode({'dados': estado.dados, ...corpo}))
+        .post(
+          Uri.parse('${estado.apiUrl}$caminho'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'dados': estado.dados, ...corpo}),
+        )
         .timeout(const Duration(seconds: 45));
     if (r.statusCode != 200) throw Exception('Erro ${r.statusCode}');
     final txt = utf8.decode(r.bodyBytes);
