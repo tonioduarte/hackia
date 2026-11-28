@@ -108,6 +108,27 @@ def _contexto_familia() -> str:
         return "Cuidadora: Marina"
 
 
+def _tarefas_do_cenario() -> set[tuple]:
+    """(pessoa cuidada, dia, início) de cada tarefa com horário no cenário."""
+    try:
+        from dados import carregar_cenario
+
+        return {(_slug(t.pessoa_cuidada), t.dia, t.inicio) for t in carregar_cenario().tarefas if t.inicio}
+    except Exception:
+        return set()
+
+
+def _ids_conhecidos() -> set[str]:
+    """Ids de tarefas citados no cenário: os das tarefas e os das autorizações."""
+    try:
+        from dados import carregar_cenario
+
+        c = carregar_cenario()
+        return {t.id for t in c.tarefas} | {a for p in c.pessoas for a in p.autorizacoes}
+    except Exception:
+        return set()
+
+
 def _citada(pessoa, texto_relato: str) -> bool:
     """A pessoa aparece no relato? Compara o id e o primeiro nome, sem acento."""
     primeiro_nome = _slug(pessoa.nome).split("_")[0]
@@ -162,6 +183,30 @@ def extrair_tarefas(relato: str) -> Extracao:
                 "confirmada": False, "adiada": False,
                 "status": "so_dela", "responsavel": None,
             })
+        # Tarefa repetida: o relato pode repetir algo que já está no cenário (o
+        # trabalho de quinta). Se o cenário já tem tarefa com a mesma pessoa,
+        # dia e horário, ela não entra de novo (senão os choques dobram).
+        ja_tem = _tarefas_do_cenario()
+        tarefas = [t for t in tarefas
+                   if (_slug(t["pessoa_cuidada"]), t["dia"], t["inicio"]) not in ja_tem]
+
+        # Ids conhecidos: a IA às vezes varia o nome ("escola_leo_qui" em vez de
+        # "buscar_leo_qui") e a autorização da Ana deixa de valer. Se houver UM
+        # id do cenário/autorizações com a mesma pessoa cuidada e o mesmo dia,
+        # usamos esse id. Assim não dependemos do modelo acertar o padrão.
+        conhecidos = _ids_conhecidos()
+        for t in tarefas:
+            if t["id"] in conhecidos or not t["dia"]:
+                continue
+            fim = f'_{_slug(t["pessoa_cuidada"])}_{t["dia"]}'
+            mesmos = [k for k in conhecidos if k.endswith(fim)]
+            outras = [o for o in tarefas if o is not t and o["dia"] == t["dia"]
+                      and _slug(o["pessoa_cuidada"]) == _slug(t["pessoa_cuidada"])]
+            if len(mesmos) == 1 and not outras and mesmos[0] not in usados:
+                usados.discard(t["id"])
+                t["id"] = mesmos[0]
+                usados.add(t["id"])
+
         # Filtro 1 (Carlos): a IA às vezes lista gente do contexto da família que
         # nem aparece no relato. Fica só quem foi citado de fato no relato de hoje.
         texto = _slug(relato).replace("_", " ")
