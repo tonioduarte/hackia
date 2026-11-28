@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🌿 cuidAI
+<img src="app/assets/logo.png" alt="Logo do cuidAI" width="140">
+
+# cuidAI
 
 **Quem cuida de todos raramente pede ajuda.**
 
