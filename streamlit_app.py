@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 import streamlit as st
 
@@ -7,7 +8,8 @@ from app.estado import db, resetar
 from app.guia import formatar_tel
 from app.paginas import integracoes, pedir, perfil, pessoas, publico, remedios, rotina, substituicao
 
-st.set_page_config(page_title="cuidAI", page_icon="🌿", layout="wide")
+LOGO = str(Path(__file__).parent / "app" / "assets" / "logo.png")
+st.set_page_config(page_title="cuidAI", page_icon=LOGO, layout="wide")
 ui.aplicar_estilo()
 
 usuario = st.session_state.get("usuario")
