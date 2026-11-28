@@ -1,0 +1,8 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Segredos: nunca subir chaves de API
+.env
+.streamlit/secrets.toml
