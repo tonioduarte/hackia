@@ -26,6 +26,11 @@ DEMO = {
         "telefone": "551100000001",
         "cidade": "São Paulo, SP",
         "trabalho": {"dias": UTEIS, "inicio": "07:00", "fim": "14:00"},
+        # Compromissos da própria Marina (autocuidado). `adiada` conta no termômetro.
+        "compromissos": [
+            {"id": "consulta_marina_qua", "titulo": "Sua consulta com a clínica geral", "dia": "qua",
+             "inicio": "15:30", "fim": "16:30", "adiada": True},
+        ],
     },
     "pessoas": [
         {
@@ -76,7 +81,7 @@ DEMO = {
             ],
             "cuidados": [
                 "Escola EMEF Jardim; sai ao meio-dia.",
-                "Podem buscar na escola: Ana e João (já autorizados).",
+                "Pode buscar na escola: Ana (já autorizada).",
                 "Nada com amendoim no lanche.",
                 "Avisar antes de qualquer mudança; quadro de rotina na geladeira.",
                 "Em crise: lugar calmo, abafador de ruído e o dinossauro Rex.",
@@ -85,34 +90,59 @@ DEMO = {
             "contatos": [{"nome": "Secretaria da EMEF Jardim", "telefone": "1100000013"}],
         },
     ],
+    # Semana de exemplo alinhada ao roteiro da demo e a dados/LEIAME.md:
+    # 12 tarefas de cuidado (23 h), 9 só da Marina, 3 já cobertas, 2 choques com
+    # o trabalho (exame do José às 8h e busca do Léo ao meio-dia, na quinta) e
+    # 1 consulta dela adiada. Para mudar, confira o termômetro de novo: tarefas
+    # que continuam com ela e ficam a menos de 30 min uma da outra contam choque.
     "rotina": [
-        {"id": "r1", "pessoa": "leo", "titulo": "Escola", "dias": UTEIS, "inicio": "07:30", "fim": "12:00",
-         "detalhes": "Levar às 7h20; buscar ao meio-dia."},
-        {"id": "r2", "pessoa": "jose", "titulo": "Glicemia", "dias": DIAS, "inicio": "07:30", "fim": "07:45",
-         "detalhes": "Antes do café. Anotar no caderno azul."},
-        {"id": "r3", "pessoa": "rafael", "titulo": "Banho e higiene", "dias": DIAS, "inicio": "06:30", "fim": "07:30",
-         "detalhes": "Com a cadeira de banho."},
-        {"id": "r4", "pessoa": "rafael", "titulo": "Fisioterapia", "dias": ["ter", "qui"], "inicio": "15:00",
-         "fim": "16:00", "detalhes": "Centro de Reabilitação Lucy. Transporte às 14h30."},
-        {"id": "r5", "pessoa": "jose", "titulo": "Exame de sangue", "dias": ["qui"], "inicio": "08:00",
-         "fim": "09:30", "detalhes": "Jejum de 8 horas: nada depois da meia-noite. Levar pedido médico."},
-        {"id": "r6", "pessoa": "leo", "titulo": "Natação", "dias": ["sab"], "inicio": "10:00", "fim": "11:00",
-         "detalhes": "Levar a bombinha."},
-        {"id": "r8", "pessoa": "leo", "titulo": "Terapia ocupacional", "dias": ["qua"], "inicio": "16:00",
-         "fim": "17:00", "detalhes": "Clínica Crescer. Levar o abafador."},
-        {"id": "r9", "pessoa": "leo", "titulo": "Fonoaudiologia", "dias": ["sex"], "inicio": "15:00",
-         "fim": "15:45", "detalhes": "Clínica Crescer."},
-        {"id": "r7", "pessoa": "jose", "titulo": "Caminhada curta", "dias": ["seg", "qua", "sex"],
-         "inicio": "17:00", "fim": "17:30", "detalhes": "Com o andador, na rua de casa."},
+        {"id": "r1", "pessoa": "leo", "titulo": "Buscar o Léo na escola", "dias": ["qui"],
+         "inicio": "12:00", "fim": "12:30", "detalhes": "EMEF Jardim, sai ao meio-dia."},
+        # Exame sem as horas de jejum, sem laboratório e sem pedido médico DE PROPÓSITO:
+        # é o que o substituto simulado deve perguntar na demo (o diferencial).
+        {"id": "r2", "pessoa": "jose", "titulo": "Exame de sangue", "dias": ["qui"],
+         "inicio": "08:00", "fim": "09:30", "detalhes": "Exame de sangue em jejum."},
+        {"id": "r3", "pessoa": "jose", "titulo": "Preparar as marmitas da semana", "dias": ["dom"],
+         "inicio": "10:00", "fim": "13:00", "detalhes": ""},
+        {"id": "r4", "pessoa": "jose", "titulo": "Levar à fisioterapia", "dias": ["seg"],
+         "inicio": "15:00", "fim": "17:00", "detalhes": ""},
+        {"id": "r5", "pessoa": "jose", "titulo": "Ajudar no banho e na rotina da noite", "dias": ["seg"],
+         "inicio": "19:00", "fim": "20:30", "detalhes": ""},
+        {"id": "r6", "pessoa": "rafael", "titulo": "Fisioterapia", "dias": ["ter"],
+         "inicio": "15:00", "fim": "18:00", "detalhes": "Centro de Reabilitação Lucy. Transporte às 14h30."},
+        {"id": "r7", "pessoa": "leo", "titulo": "Levar ao futebol", "dias": ["qua"],
+         "inicio": "14:30", "fim": "16:30", "detalhes": ""},
+        {"id": "r8", "pessoa": "jose", "titulo": "Compras do mercado", "dias": ["qua"],
+         "inicio": "19:00", "fim": "21:00", "detalhes": ""},
+        {"id": "r9", "pessoa": "leo", "titulo": "Reunião na escola", "dias": ["sex"],
+         "inicio": "15:00", "fim": "16:30", "detalhes": ""},
+        {"id": "r10", "pessoa": "leo", "titulo": "Pagar o passeio da escola (R$ 150)", "dias": ["sex"],
+         "inicio": "20:00", "fim": "20:10", "detalhes": "Prazo: até sexta."},
+        {"id": "r11", "pessoa": "jose", "titulo": "Cortar o cabelo e passear", "dias": ["sab"],
+         "inicio": "09:00", "fim": "11:00", "detalhes": ""},
+        {"id": "r12", "pessoa": "jose", "titulo": "Faxina na casa", "dias": ["sab"],
+         "inicio": "14:00", "fim": "17:50", "detalhes": ""},
     ],
+    # Tarefas que já têm alguém cobrindo (formato de app/ponte.py: "<id>_<dia>").
+    "coberturas": {
+        "r5_seg": {"status": "coberta", "responsavel": "ana"},
+        "r7_qua": {"status": "coberta", "responsavel": "ana"},
+        "r11_sab": {"status": "coberta", "responsavel": "joao"},
+    },
     "contatos": [
         # `janelas` e `autoriza` (pessoas cuidadas) alimentam as regras de logica/ via app/ponte.py.
+        # João: pode com o pai (exame às 8h). Ana: autorizada para o Léo e livre na
+        # quinta das 11h às 18h, então é sugerida para buscá-lo ao meio-dia (e recusa
+        # na demo). Cida não tem autorização para o Léo (segurança da criança, caso 8).
         {"id": "joao", "nome": "João Souza", "relacao": "Irmão", "telefone": "551100000002",
-         "disponibilidade": "Quinta, 7h às 12h",
-         "janelas": [{"dia": "qui", "inicio": "07:00", "fim": "12:00"}], "autoriza": ["leo"]},
+         "disponibilidade": "Quinta, 7h às 12h; sábado, 8h às 12h",
+         "janelas": [{"dia": "qui", "inicio": "07:00", "fim": "12:00"},
+                     {"dia": "sab", "inicio": "08:00", "fim": "12:00"}], "autoriza": ["jose"]},
         {"id": "ana", "nome": "Ana Souza", "relacao": "Irmã", "telefone": "551100000003",
-         "disponibilidade": "Dias úteis depois das 16h",
-         "janelas": [{"dia": d, "inicio": "16:00", "fim": "21:00"} for d in UTEIS], "autoriza": ["leo"]},
+         "disponibilidade": "Segunda à noite, quarta à tarde e quinta das 11h às 18h",
+         "janelas": [{"dia": "seg", "inicio": "18:30", "fim": "21:00"},
+                     {"dia": "qua", "inicio": "14:00", "fim": "17:00"},
+                     {"dia": "qui", "inicio": "11:00", "fim": "18:00"}], "autoriza": ["leo"]},
         {"id": "cida", "nome": "Cida Almeida", "relacao": "Cuidadora diarista", "telefone": "551100000004",
          "disponibilidade": "Sábados",
          "janelas": [{"dia": "sab", "inicio": "08:00", "fim": "18:00"}], "autoriza": []},
