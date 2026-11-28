@@ -60,17 +60,25 @@ def _converter(conteudo):
     return partes
 
 
-def chamar(sistema: str, conteudo, formato: type[M]) -> M:
-    """Mesma ideia do _chamar do Claude: instrução + conteúdo -> resposta no formato pedido."""
+def chamar(sistema: str, conteudo, formato: type[M], modelo: str | None = None,
+           limite_s: int | None = None) -> M:
+    """Mesma ideia do _chamar do Claude: instrução + conteúdo -> resposta no formato pedido.
+
+    `modelo` troca o modelo só nesta chamada (o substituto simulado usa um mais forte).
+    `limite_s` encurta o tempo máximo desta chamada, sem nova tentativa.
+    """
     from google.genai import types
 
     r = _cliente_api().models.generate_content(
-        model=MODELO_GEMINI,
+        model=modelo or MODELO_GEMINI,
         contents=_converter(conteudo),
         config=types.GenerateContentConfig(
             system_instruction=sistema,
             response_mime_type="application/json",
             response_schema=formato,  # o Gemini devolve JSON neste formato
+            http_options=(types.HttpOptions(timeout=limite_s * 1000,
+                                            retry_options=types.HttpRetryOptions(attempts=1))
+                          if limite_s else None),
         ),
     )
     if isinstance(r.parsed, formato):
